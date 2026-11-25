@@ -46,7 +46,7 @@ jobs:
       - name: Verify application
         run: pnpm test && pnpm check
       - name: Build
-        run: pnpm build
+        run: pnpm build && node scripts/prepare-github-pages.mjs
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}

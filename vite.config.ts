@@ -253,8 +253,8 @@ function vitePluginStaticSeoDocuments(): Plugin {
 }
 
 export default defineConfig({
-  // isth.in is a custom-domain GitHub Pages deployment. Root-absolute assets
-  // keep the app bundle available from every client-side nested route.
+  // Root-absolute assets keep the app bundle available from every client-side nested route.
+  // The GitHub Pages workflow normalizes the generated static artifact for /-/.
   base: "/",
   plugins: [vitePluginStaticSeoDocuments(), ...plugins],
   resolve: {
