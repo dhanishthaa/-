@@ -114,10 +114,21 @@ export default function Home() {
     if (reduceMotion || coarsePointer) return;
 
     const context = gsap.context(() => {
-      const heroTimeline = gsap.timeline({ defaults: { ease: "power2.out" } });
-      heroTimeline
-        .from(".home-hero h1", { autoAlpha: 0, y: 26, duration: 0.82 }, "-=0.46")
-        .from(".home-hero .hero-description, .home-hero .hero-cta-row", { autoAlpha: 0, y: 14, duration: 0.64, stagger: 0.1 }, "-=0.42");
+      const heroTargets = [
+        root.querySelector<HTMLElement>(".home-hero h1"),
+        root.querySelector<HTMLElement>(".home-hero .hero-description"),
+        root.querySelector<HTMLElement>(".home-hero .hero-cta-row"),
+        root.querySelector<HTMLElement>(".home-hero .hero-reference-queries"),
+      ].filter((element): element is HTMLElement => Boolean(element));
+      if (heroTargets.length) {
+        gsap.from(heroTargets, {
+          autoAlpha: 0,
+          y: 14,
+          duration: 0.64,
+          ease: "power2.out",
+          stagger: 0.1,
+        });
+      }
 
       const heroImage = root.querySelector(".home-hero-image");
       if (heroImage) {

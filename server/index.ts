@@ -11,7 +11,7 @@ async function startServer() {
   const server = createServer(app);
   app.disable("x-powered-by");
   app.use((_req, res, next) => {
-    res.setHeader("Content-Security-Policy", "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; font-src 'self' https://fonts.cdnfonts.com data:; style-src 'self' 'unsafe-inline' https://fonts.cdnfonts.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co; upgrade-insecure-requests");
+    res.setHeader("Content-Security-Policy", "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; font-src 'self' https://fonts.cdnfonts.com data:; style-src 'self' 'unsafe-inline' https://fonts.cdnfonts.com; script-src 'self' https://www.instagram.com https://static.cloudflareinsights.com; connect-src 'self' https://*.supabase.co https://www.instagram.com https://cloudflareinsights.com https://*.cloudflareinsights.com; upgrade-insecure-requests");
     res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
     res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");

@@ -18,7 +18,7 @@ describe("static-host security policy", () => {
   it("declares a restrictive Content Security Policy compatible with Supabase and required assets", () => {
     expect(indexDocument).toContain('http-equiv="Content-Security-Policy"');
     expect(indexDocument).toContain("default-src 'self'");
-    expect(indexDocument).toContain("script-src 'self' https://www.instagram.com");
+    expect(indexDocument).toContain("script-src 'self' https://www.instagram.com https://static.cloudflareinsights.com");
     expect(indexDocument).toContain("frame-src https://www.instagram.com");
     expect(indexDocument).toContain("object-src 'none'");
     expect(indexDocument).toContain("base-uri 'self'");
@@ -28,7 +28,7 @@ describe("static-host security policy", () => {
     expect(indexDocument).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");
     expect(indexDocument).toContain("font-src 'self' data: https://fonts.gstatic.com");
     expect(indexDocument).not.toContain("script-src 'self' 'unsafe-inline'");
-    expect(homeDocument).toContain("script-src 'self' https://www.instagram.com");
+    expect(homeDocument).toContain("script-src 'self' https://www.instagram.com https://static.cloudflareinsights.com");
     expect(homeDocument).toContain("frame-src https://www.instagram.com");
     securityDocuments.forEach((document) => {
       expect(document).toContain("connect-src 'self'");
@@ -38,6 +38,7 @@ describe("static-host security policy", () => {
     expect(serverDocument).toContain("connect-src 'self'");
     expect(serverDocument).not.toContain("myshopify.com");
     expect(serverDocument).not.toMatch(/connect-src[^\"]*https:\/\/\*\.(?:myshopify|shopify)\.com/);
+    expect(serverDocument).not.toContain("script-src 'self' 'unsafe-inline'");
     expect(cloudflareHeaders).not.toContain("Content-Security-Policy");
   });
 

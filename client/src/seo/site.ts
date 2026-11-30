@@ -295,7 +295,7 @@ export function renderStaticProductRedirect(targetPath: string, productName: str
   const canonical = escapeHtml(toAbsoluteUrl(targetPath));
   const safeTargetPath = escapeHtml(targetPath);
   const title = escapeHtml(`${productName} Perfume | ISTH Fragrances`);
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="robots" content="noindex, follow" /><link rel="canonical" href="${canonical}" /><meta http-equiv="refresh" content="0; url=${safeTargetPath}" /><title>${title}</title><script>window.location.replace(${JSON.stringify(targetPath)});</script></head><body><p>This ISTH fragrance page has moved. <a href="${safeTargetPath}">Open ${escapeHtml(productName)}</a>.</p></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="robots" content="noindex, follow" /><link rel="canonical" href="${canonical}" /><meta http-equiv="refresh" content="0; url=${safeTargetPath}" /><title>${title}</title></head><body><p>This ISTH fragrance page has moved. <a href="${safeTargetPath}">Open ${escapeHtml(productName)}</a>.</p></body></html>`;
 }
 
 export function renderStaticSeoHead(page: SeoPage) {
