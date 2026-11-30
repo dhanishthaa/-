@@ -217,7 +217,7 @@ export async function onRequest({ request, env }: RequestContext): Promise<Respo
           "X-Shopify-Storefront-Access-Token": storefrontToken,
         },
         body: JSON.stringify(graphqlBody),
-        redirect: "error",
+        redirect: "manual",
         cache: "no-store",
         signal: timeoutController.signal,
       });

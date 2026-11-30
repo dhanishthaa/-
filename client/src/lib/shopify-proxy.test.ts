@@ -54,7 +54,7 @@ describe("Shopify Pages Function proxy", () => {
     expect(url).toBe("https://08iag9-ay.myshopify.com/api/2026-10/graphql.json");
     expect(headers.get("X-Shopify-Storefront-Access-Token")).toBe("public-storefront-token-test-value");
     expect(headers.has("X-Shopify-Access-Token")).toBe(false);
-    expect(init.redirect).toBe("error");
+    expect(init.redirect).toBe("manual");
     expect(init.cache).toBe("no-store");
   });
 
