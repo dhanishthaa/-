@@ -14,6 +14,7 @@ import { ShopifyProvider } from "./contexts/ShopifyContext";
 const Home = lazy(() => import("./pages/Home"));
 const About = lazy(() => import("./pages/About"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+const Cart = lazy(() => import("./pages/Cart"));
 const ChoosingAFragrance = lazy(() => import("./pages/ChoosingAFragrance"));
 const Admin = lazy(() => import("./pages/Admin"));
 
@@ -23,6 +24,7 @@ function Router() {
     <Route path="/home" component={Home} />
     <Route path="/about" component={About} />
     <Route path="/products/:productId" component={ProductDetail} />
+    <Route path="/cart" component={Cart} />
     <Route path="/guides/choosing-a-fragrance" component={ChoosingAFragrance} />
     <Route path="/isth/frag/minda" component={Admin} />
     <Route path="/404" component={NotFound} />

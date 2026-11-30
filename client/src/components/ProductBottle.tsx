@@ -1,4 +1,4 @@
-import { type CSSProperties, useMemo, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import { LoaderCircle, MessageCircle, ShoppingBag } from "lucide-react";
 import { Link } from "wouter";
 import { toast } from "sonner";
@@ -16,7 +16,10 @@ export default function ProductBottle({ product, compact = false, onOpen }: { pr
   const whatsappUrl = getProductWhatsAppUrl(product.name);
   const { configured, addToCart, cartBusy } = useShopify();
   const [adding, setAdding] = useState(false);
-  const variant = useMemo(() => product.commerce?.variants.find((item) => item.availableForSale && item.size.toLowerCase().includes("30ml")) ?? product.commerce?.variants.find((item) => item.availableForSale) ?? product.commerce?.variants[0], [product.commerce]);
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
+  const variants = product.commerce?.variants ?? [];
+  const variant = useMemo(() => variants.find((item) => item.id === selectedVariantId) ?? variants.find((item) => item.availableForSale && item.size.toLowerCase().includes("30ml")) ?? variants.find((item) => item.availableForSale) ?? variants[0], [variants, selectedVariantId]);
+  useEffect(() => { if (variant) setSelectedVariantId(variant.id); }, [variant?.id]);
 
   const handleAddToCart = async () => {
     if (!variant?.availableForSale) {
@@ -27,7 +30,7 @@ export default function ProductBottle({ product, compact = false, onOpen }: { pr
     try {
       await addToCart(variant.id);
       toast.success(`${product.name} added to your bag.`);
-    } catch { /* Provider exposes the error state; keep the card stable. */ }
+    } catch { toast.error("We couldn't add this fragrance. Please try again."); }
     finally { setAdding(false); }
   };
 
@@ -38,10 +41,13 @@ export default function ProductBottle({ product, compact = false, onOpen }: { pr
       </button>
       <div className="product-card-copy">
         <div><h3><Link className="product-title-link" href={getProductPagePath(product)}>{product.name}</Link></h3>{variant && <p className="product-card-price">{formatPrice(variant.price, variant.currencyCode)} · {variant.size}</p>}</div>
-        {configured && product.commerce ? <button className="product-buy" onClick={handleAddToCart} disabled={adding || cartBusy || !variant?.availableForSale}>{adding ? <LoaderCircle size={13} className="spin" /> : <ShoppingBag size={13} />} {variant?.availableForSale ? "Add to bag" : "Sold out"}</button> : <button className="product-buy" onClick={() => window.open(whatsappUrl, "_blank", "noopener,noreferrer")}><MessageCircle size={13} /> Buy now</button>}
+        {configured && product.commerce ? <>
+          {variants.length > 1 && <label className="product-card-variant-label">Size <select aria-label={`Choose ${product.name} size`} value={variant?.id ?? ""} onChange={(event) => setSelectedVariantId(event.target.value)}>{variants.map((item) => <option key={item.id} value={item.id} disabled={!item.availableForSale}>{item.size}{item.availableForSale ? ` · ${formatPrice(item.price, item.currencyCode)}` : " · Sold out"}</option>)}</select></label>}
+          <button className="product-buy" onClick={handleAddToCart} disabled={adding || cartBusy || !variant?.availableForSale}>{adding ? <LoaderCircle size={13} className="spin" /> : <ShoppingBag size={13} />} {variant?.availableForSale ? "Add to bag" : "Sold out"}</button>
+        </> : <button className="product-buy" type="button" disabled aria-disabled="true" title="Online ordering will be available after Shopify configuration"><ShoppingBag size={13} /> Online ordering unavailable</button>}
       </div>
       <p className="product-notes">{product.notes}</p>
-      {configured && <a className="product-support-link" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={11} /> Need help? WhatsApp</a>}
+      <a className="product-support-link" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={11} /> Need help? WhatsApp</a>
     </article>
   );
 }
