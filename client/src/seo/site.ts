@@ -118,6 +118,14 @@ export function getProductSeoPage(product: Product): SeoPage {
   };
 }
 
+export function getProductFaqs(product: Product) {
+  return [
+    { question: `What is ${product.name}?`, answer: product.description },
+    { question: `What fragrance notes are listed for ${product.name}?`, answer: `${product.name} lists ${product.notes}. These are the published notes for this composition; no top, middle, or base-note structure is implied.` },
+    { question: `How can I ask about ordering ${product.name}?`, answer: "Ask ISTH on WhatsApp for current ordering details and available sizes." },
+  ];
+}
+
 function normalizePathname(pathname: string) {
   const path = pathname.split("?")[0]?.split("#")[0] || "/";
   const normalized = path.replace(/\/{2,}/g, "/").replace(/\/$/, "");
@@ -226,6 +234,18 @@ export function getStructuredData(page: SeoPage) {
       brand: { "@type": "Brand", name: SEO_SITE_NAME },
       mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
     });
+    const product = defaultProducts.find((candidate) => candidate.id === page.productId);
+    if (product) {
+      graph.push({
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        mainEntity: getProductFaqs(product).map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      });
+    }
   }
   if (page.id === "home") {
     graph.push({
@@ -314,7 +334,8 @@ function renderProductStaticNoscript(page: SeoPage) {
     ? `<img src="${escapeHtml(toAbsoluteUrl(page.productImagePath))}" alt="${escapeHtml(`${product.name} perfume bottle by ISTH`)}" width="1145" height="1374" loading="eager" fetchpriority="high" decoding="async" />`
     : `<p role="img" aria-label="No product photograph is published for ${escapeHtml(product.name)}">Product photograph not available.</p>`;
   const whatsappUrl = getProductWhatsAppUrl(product.name);
-  return `<main><nav aria-label="Breadcrumb"><a href="/">ISTH</a> / <a href="${SEO_PAGES.home.canonicalPath}">Perfume collection</a> / <span>${escapeHtml(product.name)}</span></nav><article><p>ISTH ${escapeHtml(product.collection)} fragrance</p><h1>${escapeHtml(product.name)}</h1>${imageMarkup}<p>${escapeHtml(product.description)}</p><h2>Listed fragrance notes</h2><p>${escapeHtml(product.notes)}</p><p>Ask ISTH on WhatsApp for current ordering details.</p><p><a href="${whatsappUrl}">Ask about ${escapeHtml(product.name)} on WhatsApp</a></p><p><a href="${SEO_PAGES.home.canonicalPath}">Return to the ISTH perfume collection</a></p></article></main>`;
+  const faqMarkup = getProductFaqs(product).map((faq) => `<div><h3>${escapeHtml(faq.question)}</h3><p>${escapeHtml(faq.answer)}</p></div>`).join("");
+  return `<main><nav aria-label="Breadcrumb"><a href="/">ISTH</a> / <a href="${SEO_PAGES.home.canonicalPath}">Perfume collection</a> / <span>${escapeHtml(product.name)}</span></nav><article><p>ISTH ${escapeHtml(product.collection)} fragrance</p><h1>${escapeHtml(product.name)}</h1>${imageMarkup}<p>${escapeHtml(product.description)}</p><h2>Listed fragrance notes</h2><p>${escapeHtml(product.notes)}</p><h2>Frequently asked questions</h2>${faqMarkup}<p>Ask ISTH on WhatsApp for current ordering details.</p><p><a href="${whatsappUrl}">Ask about ${escapeHtml(product.name)} on WhatsApp</a></p><p><a href="${SEO_PAGES.home.canonicalPath}">Return to the ISTH perfume collection</a></p></article></main>`;
 }
 
 function renderGuideStaticNoscript() {

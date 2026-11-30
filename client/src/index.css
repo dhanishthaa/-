@@ -1960,3 +1960,33 @@ html body * { font-style:normal !important; }
   .instagram-follow-popup-modal { max-height:min(84dvh,620px); }
   .instagram-follow-popup-live-frame { height:clamp(220px,38vh,260px); }
 }
+
+.product-detail-faq {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.product-detail-faq h2 {
+  margin-bottom: 1.25rem;
+}
+
+.product-detail-faq > div + div {
+  margin-top: 1rem;
+}
+
+.product-detail-faq h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+.product-detail-faq p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-detail-faq * {
+    scroll-behavior: auto;
+  }
+}

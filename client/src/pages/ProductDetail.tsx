@@ -6,7 +6,7 @@ import { DEFAULT_WHATSAPP_NUMBER, getProductWhatsAppUrl, INSTAGRAM_URL, readLogo
 import { useAutoHideNavbar } from "@/hooks/useAutoHideNavbar";
 import { defaultProducts, findProductByRouteSlug, getProductRouteSlug, type Product } from "@/data/products";
 import { fetchRemoteProducts } from "@/lib/supabase";
-import { getProductPagePath } from "@/seo/site";
+import { getProductFaqs, getProductPagePath } from "@/seo/site";
 
 export default function ProductDetail() {
   const { navFolded } = useAutoHideNavbar();
@@ -65,6 +65,15 @@ export default function ProductDetail() {
               <p>{product.notes}</p>
               <small>Notes are shown as published in the ISTH collection; no top, middle, or base-note structure is implied.</small>
             </div>
+            <section className="product-detail-faq" aria-labelledby="product-faq-title">
+              <h2 id="product-faq-title">Frequently asked questions</h2>
+              {getProductFaqs(product).map((faq) => (
+                <div key={faq.question}>
+                  <h3>{faq.question}</h3>
+                  <p>{faq.answer}</p>
+                </div>
+              ))}
+            </section>
             <p className="product-detail-order-note">Ask ISTH on WhatsApp for current ordering details, including price and available sizes.</p>
             <div className="product-detail-actions">
               <a className="cherry-button" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> Ask about this scent</a>

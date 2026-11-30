@@ -1,0 +1,7 @@
+# Long-lived caching is safe for Vite's content-hashed build assets.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Keep public media and fonts cacheable without caching HTML documents.
+/assets/**/*
+  Cache-Control: public, max-age=31536000, immutable
