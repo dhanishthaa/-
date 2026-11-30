@@ -14,6 +14,8 @@ import { defaultProducts, type Product } from "@/data/products";
 import { DEFAULT_HERO_CAROUSEL, fetchRemoteProducts, fetchWebsiteContent, sanitizeRichText, type HeroCarouselSettings, type WebsiteContentItem } from "@/lib/supabase";
 import { DEFAULT_WHATSAPP_NUMBER, DEFAULT_WHATSAPP_TEXT, INSTAGRAM_URL, readLogoUrl } from "@/data/brand";
 import { useAutoHideNavbar } from "@/hooks/useAutoHideNavbar";
+import { useShopify } from "@/contexts/ShopifyContext";
+import CartDrawer from "@/components/CartDrawer";
 
 const whatsappNumber = DEFAULT_WHATSAPP_NUMBER;
 const whatsappText = DEFAULT_WHATSAPP_TEXT;
@@ -35,6 +37,7 @@ export default function Home() {
   const [productDialogOpen, setProductDialogOpen] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
   const editorialRootRef = useRef<HTMLDivElement | null>(null);
+  const { commerceProducts, enrichProducts } = useShopify();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -47,9 +50,13 @@ export default function Home() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    fetchRemoteProducts().then((remote) => { if (remote?.length) setProducts(remote); });
+    fetchRemoteProducts().then((remote) => { if (remote?.length) setProducts(enrichProducts(remote)); });
     fetchWebsiteContent().then((remote) => { if (remote) setWebsiteContent(remote); });
-  }, []);
+  }, [enrichProducts]);
+
+  useEffect(() => {
+    if (commerceProducts) setProducts((current) => enrichProducts(current));
+  }, [commerceProducts, enrichProducts]);
 
   useEffect(() => {
     let frame = 0;
@@ -159,7 +166,7 @@ export default function Home() {
     <header className={`site-nav ${scrolled ? "is-scrolled" : ""} ${navLight ? "is-light-nav" : "is-dark-nav"} ${navFolded ? "is-folded" : ""}`}>
       <Link href="/home" className="site-brand"><img className="brand-logo brand-logo-dark" src={readLogoUrl()} alt="isth" /></Link>
       <nav className="desktop-nav" aria-label="Main navigation"><Link href="/about">Our Story</Link><a href="#collection">Fragrances</a><a href="#atelier">Atelier</a><a href="#contact">Contact</a></nav>
-      <div className="site-actions"><button className="menu-toggle" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-navigation">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button></div>
+      <div className="site-actions"><CartDrawer /><button className="menu-toggle" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-navigation">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button></div>
     </header>
     <div id="mobile-navigation" className={`mobile-drawer ${menuOpen ? "is-open" : ""}`} aria-hidden={!menuOpen} inert={!menuOpen}><nav aria-label="Mobile navigation"><Link href="/about" onClick={() => setMenuOpen(false)}>Our Story</Link><a href="#collection" onClick={() => setMenuOpen(false)}>Fragrances</a><a href="#atelier" onClick={() => setMenuOpen(false)}>Atelier</a><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a></nav></div>
     <InstagramFollowPopup />

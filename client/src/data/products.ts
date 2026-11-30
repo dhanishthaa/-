@@ -1,3 +1,20 @@
+export type ProductVariant = {
+  id: string;
+  title: string;
+  size: string;
+  price: string;
+  currencyCode: string;
+  availableForSale: boolean;
+  quantityAvailable?: number | null;
+  sku?: string | null;
+};
+
+export type ProductCommerce = {
+  id: string;
+  handle: string;
+  variants: ProductVariant[];
+};
+
 export type Product = {
   /** Stable product key retained by the existing remote catalog and CSS. */
   id: string;
@@ -10,6 +27,7 @@ export type Product = {
   color: string;
   size?: string;
   featured?: boolean;
+  commerce?: ProductCommerce;
 };
 
 export type ProductMedia = {
@@ -105,7 +123,6 @@ export function getProductGalleryMedia(product: Product): ProductMedia[] {
     : [];
   const cover = getProductImageFallback(product);
   if (!cover) return saved;
-
   const coverIndex = saved.findIndex((item) => item.kind === "image" && item.url === cover);
   if (coverIndex === 0) return saved;
   if (coverIndex > 0) return [saved[coverIndex], ...saved.slice(0, coverIndex), ...saved.slice(coverIndex + 1)];

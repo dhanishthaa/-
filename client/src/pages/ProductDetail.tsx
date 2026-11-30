@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import { ArrowLeft, LoaderCircle, MessageCircle, ShoppingBag } from "lucide-react";
 import { Link, useRoute } from "wouter";
 import ProductGallery from "@/components/ProductGallery";
 import { DEFAULT_WHATSAPP_NUMBER, getProductWhatsAppUrl, INSTAGRAM_URL, readLogoUrl } from "@/data/brand";
@@ -7,17 +7,28 @@ import { useAutoHideNavbar } from "@/hooks/useAutoHideNavbar";
 import { defaultProducts, findProductByRouteSlug, getProductRouteSlug, type Product } from "@/data/products";
 import { fetchRemoteProducts } from "@/lib/supabase";
 import { getProductFaqs, getProductPagePath } from "@/seo/site";
+import { useShopify } from "@/contexts/ShopifyContext";
+import CartDrawer from "@/components/CartDrawer";
+import { toast } from "sonner";
 
 export default function ProductDetail() {
   const { navFolded } = useAutoHideNavbar();
   const [matched, params] = useRoute("/products/:productId");
   const [products, setProducts] = useState<Product[]>(defaultProducts);
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [adding, setAdding] = useState(false);
+  const { commerceProducts, enrichProducts, configured, addToCart, buyNow, cartBusy } = useShopify();
 
   useEffect(() => {
     let active = true;
-    fetchRemoteProducts().then((remote) => { if (active && remote?.length) setProducts(remote); });
+    fetchRemoteProducts().then((remote) => { if (active && remote?.length) setProducts(enrichProducts(remote)); });
     return () => { active = false; };
-  }, []);
+  }, [enrichProducts]);
+
+  useEffect(() => {
+    if (commerceProducts) setProducts((current) => enrichProducts(current));
+  }, [commerceProducts, enrichProducts]);
 
   const product = matched ? findProductByRouteSlug(params?.productId ?? "", products) : undefined;
 
@@ -32,6 +43,15 @@ export default function ProductDetail() {
   }
 
   const whatsappUrl = getProductWhatsAppUrl(product.name);
+  const variants = product.commerce?.variants ?? [];
+  const selectedVariant = variants.find((variant) => variant.id === selectedVariantId) ?? variants.find((variant) => variant.availableForSale) ?? variants[0];
+  const formatPrice = (amount: string, currencyCode: string) => { try { return new Intl.NumberFormat("en-IN", { style: "currency", currency: currencyCode, maximumFractionDigits: 0 }).format(Number(amount)); } catch { return `${currencyCode} ${amount}`; } };
+  const handleAddToCart = async () => {
+    if (!selectedVariant?.availableForSale) return toast.error("This size is currently unavailable.");
+    setAdding(true);
+    try { await addToCart(selectedVariant.id, quantity); toast.success(`${product.name} added to your bag.`); } catch { /* Provider exposes the error state. */ }
+    finally { setAdding(false); }
+  };
 
   return (
     <div className="site-shell about-editorial product-detail-page">
@@ -44,7 +64,7 @@ export default function ProductDetail() {
           <Link href="/about/">About ISTH</Link>
           <Link href="/guides/choosing-a-fragrance/">Choosing a fragrance</Link>
         </nav>
-        <div className="site-actions"><Link href="/home/#collection" className="action-link">All fragrances</Link></div>
+        <div className="site-actions"><CartDrawer /><Link href="/home/#collection" className="action-link">All fragrances</Link></div>
       </header>
 
       <main className="product-detail-main">
@@ -60,6 +80,14 @@ export default function ProductDetail() {
             <p className="product-detail-kicker">ISTH · {product.collection}</p>
             <h1 id="product-detail-title">{product.name}</h1>
             <p className="product-detail-description">{product.description}</p>
+            {configured && variants.length > 0 && <div className="product-commerce-panel" aria-label="Purchase options">
+              <div className="product-commerce-price">{selectedVariant && formatPrice(selectedVariant.price, selectedVariant.currencyCode)}</div>
+              <div className="product-commerce-options" role="group" aria-label="Choose size">
+                {variants.map((variant) => <button key={variant.id} type="button" className={variant.id === selectedVariant?.id ? "is-selected" : ""} disabled={!variant.availableForSale} onClick={() => setSelectedVariantId(variant.id)}>{variant.size}<span>{variant.availableForSale ? formatPrice(variant.price, variant.currencyCode) : "Sold out"}</span></button>)}
+              </div>
+              <div className="product-commerce-actions"><label>Quantity <select value={quantity} onChange={(event) => setQuantity(Math.max(1, Number(event.target.value)))} aria-label="Quantity">{[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}</option>)}</select></label><button className="cherry-button" type="button" onClick={handleAddToCart} disabled={adding || cartBusy || !selectedVariant?.availableForSale}>{adding ? <LoaderCircle size={16} className="spin" /> : <ShoppingBag size={16} />} Add to bag</button><button className="product-buy-now" type="button" onClick={() => selectedVariant && buyNow(selectedVariant.id, quantity)} disabled={cartBusy || !selectedVariant?.availableForSale}>Buy now</button></div>
+              <p className="product-availability">{selectedVariant?.availableForSale ? "Available to order" : "Currently unavailable"}</p>
+            </div>}
             <div className="product-detail-notes">
               <h2>Listed fragrance notes</h2>
               <p>{product.notes}</p>

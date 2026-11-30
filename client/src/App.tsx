@@ -9,6 +9,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Landing from "./pages/Landing";
 import MotionRoot from "./components/MotionRoot";
 import SeoHead from "./components/SeoHead";
+import { ShopifyProvider } from "./contexts/ShopifyContext";
 
 const Home = lazy(() => import("./pages/Home"));
 const About = lazy(() => import("./pages/About"));
@@ -30,5 +31,5 @@ function Router() {
 }
 
 export default function App() {
-  return <ErrorBoundary><ThemeProvider defaultTheme="light"><TooltipProvider><MotionRoot><SeoHead /><Toaster /><Router /></MotionRoot></TooltipProvider></ThemeProvider></ErrorBoundary>;
+  return <ErrorBoundary><ThemeProvider defaultTheme="light"><TooltipProvider><ShopifyProvider><MotionRoot><SeoHead /><Toaster /><Router /></MotionRoot></ShopifyProvider></TooltipProvider></ThemeProvider></ErrorBoundary>;
 }
