@@ -68,7 +68,7 @@ describe("technical SEO", () => {
     expect(locations).toEqual(INDEXABLE_SEO_PAGES.map((page) => `${SEO_ORIGIN}${page.canonicalPath}`));
   });
 
-  it("emits Organization, WebSite, WebPage and breadcrumbs without invalid Product commerce claims", () => {
+  it("emits Organization, WebSite, page-specific schema and breadcrumbs without invented commerce claims", () => {
     INDEXABLE_SEO_PAGES.forEach((page) => {
       const document = JSON.parse(stringifyStructuredData(page)) as { "@graph": Array<{ "@type": string; name?: string; url?: string; logo?: string; sameAs?: string[] }> };
       const types = document["@graph"].map((node) => node["@type"]);
@@ -76,7 +76,6 @@ describe("technical SEO", () => {
       expect(types).toContain("WebSite");
       expect(types.some((type) => type === "WebPage" || type === "AboutPage")).toBe(true);
       if (page.id === "product" || page.id === "guide") expect(types).toContain("BreadcrumbList");
-      expect(JSON.stringify(document)).not.toContain('"@type":"Product"');
       expect(JSON.stringify(document)).not.toMatch(/"price"|"ratingValue"|"availability"|"review"/i);
       const organizations = document["@graph"].filter((node) => node["@type"] === "Organization");
       expect(organizations).toHaveLength(1);
@@ -86,6 +85,11 @@ describe("technical SEO", () => {
         logo: "https://isth.in/assets/isth-logo-20261026.svg",
         sameAs: ["https://www.instagram.com/isth.in/"],
       });
+      if (page.id === "product") {
+        expect(types).toContain("Product");
+        expect(JSON.stringify(document)).toContain(`\"name\":\"${page.productName}\"`);
+      }
+      if (page.id === "guide") expect(types).toContain("Article");
     });
 
     const collection = getStructuredData(SEO_PAGES.home);
@@ -108,6 +112,7 @@ describe("technical SEO", () => {
     expect(guide).toContain("First Love lists aqua, lavender, and citrus");
     expect(guide).not.toContain("Éclat Courinné");
     expect(body).toContain('href="/home/"');
+    expect(body).toContain('width="1145" height="1374"');
   });
 
   it("uses only present local product image assets and keeps the desktop collection hero preload", () => {

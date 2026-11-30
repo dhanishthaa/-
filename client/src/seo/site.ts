@@ -180,6 +180,7 @@ export function getStructuredData(page: SeoPage) {
     "@id": `${SEO_ORIGIN}/#organization`,
     name: SEO_SITE_NAME,
     url: `${SEO_ORIGIN}/`,
+    description: "ISTH is a lifestyle fragrance house creating modern perfume compositions around quiet moments, tactile memory, and personal presence.",
     logo: toAbsoluteUrl(SEO_LOGO_PATH),
     email: "isth.support@gmail.com",
     sameAs: [INSTAGRAM_URL],
@@ -214,6 +215,18 @@ export function getStructuredData(page: SeoPage) {
   };
 
   const graph: Record<string, unknown>[] = [organization, webSite, pageNode];
+  if (page.id === "product") {
+    graph.push({
+      "@type": "Product",
+      "@id": `${pageUrl}#product`,
+      name: page.productName,
+      description: page.productDescription,
+      ...(page.productImagePath ? { image: [toAbsoluteUrl(page.productImagePath)] } : {}),
+      url: pageUrl,
+      brand: { "@type": "Brand", name: SEO_SITE_NAME },
+      mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+    });
+  }
   if (page.id === "home") {
     graph.push({
       "@type": "CollectionPage",
@@ -231,6 +244,19 @@ export function getStructuredData(page: SeoPage) {
           item,
         })),
       },
+    });
+  }
+  if (page.id === "guide") {
+    graph.push({
+      "@type": "Article",
+      "@id": `${pageUrl}#article`,
+      headline: page.title,
+      description: page.description,
+      url: pageUrl,
+      inLanguage: "en-IN",
+      author: { "@id": `${SEO_ORIGIN}/#organization` },
+      publisher: { "@id": `${SEO_ORIGIN}/#organization` },
+      mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
     });
   }
   if (page.id === "product" || page.id === "guide") graph.push(getBreadcrumbSchema(page));
@@ -285,7 +311,7 @@ function renderProductStaticNoscript(page: SeoPage) {
   const product = defaultProducts.find((candidate) => candidate.id === page.productId);
   if (!product) return `<main><h1>${escapeHtml(page.title)}</h1><p>${escapeHtml(page.description)}</p></main>`;
   const imageMarkup = page.productImagePath
-    ? `<img src="${escapeHtml(toAbsoluteUrl(page.productImagePath))}" alt="${escapeHtml(`${product.name} perfume bottle by ISTH`)}" />`
+    ? `<img src="${escapeHtml(toAbsoluteUrl(page.productImagePath))}" alt="${escapeHtml(`${product.name} perfume bottle by ISTH`)}" width="1145" height="1374" loading="eager" fetchpriority="high" decoding="async" />`
     : `<p role="img" aria-label="No product photograph is published for ${escapeHtml(product.name)}">Product photograph not available.</p>`;
   const whatsappUrl = getProductWhatsAppUrl(product.name);
   return `<main><nav aria-label="Breadcrumb"><a href="/">ISTH</a> / <a href="${SEO_PAGES.home.canonicalPath}">Perfume collection</a> / <span>${escapeHtml(product.name)}</span></nav><article><p>ISTH ${escapeHtml(product.collection)} fragrance</p><h1>${escapeHtml(product.name)}</h1>${imageMarkup}<p>${escapeHtml(product.description)}</p><h2>Listed fragrance notes</h2><p>${escapeHtml(product.notes)}</p><p>Ask ISTH on WhatsApp for current ordering details.</p><p><a href="${whatsappUrl}">Ask about ${escapeHtml(product.name)} on WhatsApp</a></p><p><a href="${SEO_PAGES.home.canonicalPath}">Return to the ISTH perfume collection</a></p></article></main>`;

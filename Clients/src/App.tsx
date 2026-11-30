@@ -19,7 +19,7 @@ const previewProducts: Product[] = [
   { id: 'preview-03', name: 'First Love', mrp_paise: 129900, b2b_price_paise: 79900, d2c_price_paise: null, active: true },
   { id: 'preview-04', name: 'Cashmere Oud', mrp_paise: 169900, b2b_price_paise: 119900, d2c_price_paise: null, active: true },
   { id: 'preview-05', name: 'Orion', mrp_paise: 129900, b2b_price_paise: 79900, d2c_price_paise: null, active: true },
-  { id: 'preview-06', name: 'The Ocean', mrp_paise: 149900, b2b_price_paise: 99900, d2c_price_paise: null, active: true },
+  { id: 'preview-06', name: "The Ocean's", mrp_paise: 149900, b2b_price_paise: 99900, d2c_price_paise: null, active: true },
   { id: 'preview-07', name: 'Velvet Night', mrp_paise: 139900, b2b_price_paise: 89900, d2c_price_paise: null, active: true },
   { id: 'preview-08', name: 'Imperial', mrp_paise: 129900, b2b_price_paise: 79900, d2c_price_paise: null, active: true },
   { id: 'preview-09', name: 'Northern Star', mrp_paise: 129900, b2b_price_paise: 79900, d2c_price_paise: null, active: true },
