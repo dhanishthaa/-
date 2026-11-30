@@ -14,10 +14,9 @@ type RequestContext = {
   request: Request;
   env: ShopifyEnvironment;
 };
-
 const MAX_REQUEST_BYTES = 64 * 1024;
 const DEFAULT_ERROR_CONTENT_TYPE = "application/json; charset=utf-8";
-
+const UPSTREAM_TIMEOUT_MS = 15_000;
 /** Accept only a bare Shopify permanent store host; never accept a URL or path. */
 export function normalizeShopifyStoreDomain(value: string | undefined) {
   if (typeof value !== "string") return null;
@@ -206,6 +205,9 @@ export async function onRequest({ request, env }: RequestContext): Promise<Respo
     const startedAt = Date.now();
     log("log", "upstream_request_started", { storeDomain, apiVersion });
     let upstream: Response;
+    let responseBody: string;
+    const timeoutController = new AbortController();
+    const timeoutId = setTimeout(() => timeoutController.abort(), UPSTREAM_TIMEOUT_MS);
     try {
       upstream = await fetch(endpoint, {
         method: "POST",
@@ -217,16 +219,27 @@ export async function onRequest({ request, env }: RequestContext): Promise<Respo
         body: JSON.stringify(graphqlBody),
         redirect: "error",
         cache: "no-store",
+        signal: timeoutController.signal,
       });
+      stage = "upstream_response_read";
+      responseBody = await upstream.text();
     } catch (error) {
+      const failedStage = stage;
+      const timedOut = timeoutController.signal.aborted;
+      const failureType = timedOut ? "timeout" : "network";
       const errorFields = safeErrorFields(error, storefrontToken);
-      log("error", "upstream_fetch_failed", { ...errorFields, durationMs: Date.now() - startedAt });
-      return jsonError(502, "Could not reach the Shopify Storefront API.", responseHeaders(requestId, stage), { stage, requestId });
+      log("error", "upstream_fetch_failed", { ...errorFields, durationMs: Date.now() - startedAt, failureType, timeoutMs: UPSTREAM_TIMEOUT_MS });
+      return jsonError(
+        timedOut ? 504 : 502,
+        timedOut ? "Shopify Storefront API request timed out." : "Could not reach the Shopify Storefront API.",
+        responseHeaders(requestId, failedStage),
+        { stage: failedStage, requestId, failureType, errorName: errorFields.errorName, errorMessage: errorFields.errorMessage },
+      );
+    } finally {
+      clearTimeout(timeoutId);
     }
 
-    stage = "upstream_response_read";
     const contentType = upstream.headers.get("Content-Type") ?? DEFAULT_ERROR_CONTENT_TYPE;
-    const responseBody = await upstream.text();
     const durationMs = Date.now() - startedAt;
     if (responseBody.includes(storefrontToken)) {
       log("error", "upstream_response_redacted", { upstreamStatus: upstream.status, durationMs, contentType, reason: "credential_echo" });

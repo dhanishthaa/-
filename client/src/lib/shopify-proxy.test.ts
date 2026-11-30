@@ -25,6 +25,7 @@ describe("Shopify Pages Function proxy", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -133,7 +134,7 @@ describe("Shopify Pages Function proxy", () => {
   });
 
   it("returns a correlated JSON 502 when the upstream fetch itself rejects", async () => {
-    fetchMock.mockRejectedValue(new TypeError("synthetic network failure"));
+    fetchMock.mockRejectedValue(new TypeError(`synthetic network failure ${env.SHOPIFY_STOREFRONT_ACCESS_TOKEN}`));
     const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
 
     const response = await onRequest({
@@ -146,9 +147,42 @@ describe("Shopify Pages Function proxy", () => {
     expect(response.headers.get("X-ISTH-Request-ID")).toBe("fetch-ray-id");
     expect(payload.errors[0]).toMatchObject({
       message: "Could not reach the Shopify Storefront API.",
-      extensions: { stage: "upstream_fetch", requestId: "fetch-ray-id" },
+      extensions: { stage: "upstream_fetch", requestId: "fetch-ray-id", failureType: "network", errorName: "TypeError" },
     });
+    expect(payload.errors[0].extensions.errorMessage).not.toContain(env.SHOPIFY_STOREFRONT_ACCESS_TOKEN);
     expect(JSON.stringify(errorLog.mock.calls)).not.toContain("public-storefront-token-test-value");
+    expect(JSON.stringify(payload)).not.toContain("public-storefront-token-test-value");
+  });
+
+  it("aborts a stalled upstream fetch and returns a correlated JSON timeout", async () => {
+    vi.useFakeTimers();
+    let signal: AbortSignal | undefined;
+    let notifyStarted!: () => void;
+    const started = new Promise<void>((resolve) => { notifyStarted = resolve; });
+    fetchMock.mockImplementation((_url: string, init: RequestInit) => {
+      signal = init.signal as AbortSignal;
+      notifyStarted();
+      return new Promise((_resolve, reject) => {
+        signal?.addEventListener("abort", () => reject(signal?.reason), { once: true });
+      });
+    });
+
+    const responsePromise = onRequest({
+      request: makeRequest(JSON.stringify({ query: "query ProductProbe { products(first: 1) { nodes { title } } }" }), { "cf-ray": "timeout-ray-id" }),
+      env,
+    });
+    await started;
+    await vi.advanceTimersByTimeAsync(15_000);
+    const response = await responsePromise;
+    const payload = await response.json();
+
+    expect(signal?.aborted).toBe(true);
+    expect(response.status).toBe(504);
+    expect(response.headers.get("X-ISTH-Request-ID")).toBe("timeout-ray-id");
+    expect(payload.errors[0]).toMatchObject({
+      message: "Shopify Storefront API request timed out.",
+      extensions: { stage: "upstream_fetch", requestId: "timeout-ray-id", failureType: "timeout" },
+    });
   });
 
   it("converts unexpected binding-read exceptions into a correlated JSON 500", async () => {
