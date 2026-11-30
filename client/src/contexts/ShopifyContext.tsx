@@ -9,6 +9,7 @@ import {
   isShopifyConfigured,
   mergeShopifyProducts,
   removeShopifyCartLine,
+  shopifyConfigurationError,
   updateShopifyCartLine,
   type ShopifyCart,
 } from "@/lib/shopify";
@@ -35,18 +36,21 @@ export function ShopifyProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<ShopifyCart | null>(null);
   const [loading, setLoading] = useState(isShopifyConfigured);
   const [cartBusy, setCartBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(shopifyConfigurationError);
 
   useEffect(() => {
     if (!isShopifyConfigured) return;
     let active = true;
-    Promise.all([fetchShopifyCommerceProducts(), getStoredShopifyCart()])
-      .then(([products, storedCart]) => {
+    Promise.allSettled([fetchShopifyCommerceProducts(), getStoredShopifyCart()])
+      .then(([productsResult, cartResult]) => {
         if (!active) return;
-        setCommerceProducts(products);
-        setCart(storedCart);
+        const failures: string[] = [];
+        if (productsResult.status === "fulfilled") setCommerceProducts(productsResult.value);
+        else failures.push(productsResult.reason instanceof Error ? productsResult.reason.message : "Shopify products could not be loaded.");
+        if (cartResult.status === "fulfilled") setCart(cartResult.value);
+        else failures.push(cartResult.reason instanceof Error ? cartResult.reason.message : "Your Shopify cart could not be restored.");
+        if (failures.length) setError(failures.join("; "));
       })
-      .catch((cause: unknown) => { if (active) setError(cause instanceof Error ? cause.message : "Shopify is temporarily unavailable."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
@@ -60,6 +64,7 @@ export function ShopifyProvider({ children }: { children: ReactNode }) {
       return nextCart;
     } catch (cause: unknown) {
       const message = cause instanceof Error ? cause.message : "Unable to update the cart.";
+      console.error("[ISTH Shopify] Cart operation failed", message);
       setError(message);
       throw cause;
     } finally {

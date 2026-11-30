@@ -14,7 +14,7 @@ function formatPrice(amount: string, currencyCode: string) {
 
 export default function ProductBottle({ product, compact = false, onOpen }: { product: Product; compact?: boolean; onOpen?: (product: Product) => void }) {
   const whatsappUrl = getProductWhatsAppUrl(product.name);
-  const { configured, addToCart, cartBusy } = useShopify();
+  const { configured, loading, error, addToCart, cartBusy } = useShopify();
   const [adding, setAdding] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
   const variants = product.commerce?.variants ?? [];
@@ -44,7 +44,7 @@ export default function ProductBottle({ product, compact = false, onOpen }: { pr
         {configured && product.commerce ? <>
           {variants.length > 1 && <label className="product-card-variant-label">Size <select aria-label={`Choose ${product.name} size`} value={variant?.id ?? ""} onChange={(event) => setSelectedVariantId(event.target.value)}>{variants.map((item) => <option key={item.id} value={item.id} disabled={!item.availableForSale}>{item.size}{item.availableForSale ? ` · ${formatPrice(item.price, item.currencyCode)}` : " · Sold out"}</option>)}</select></label>}
           <button className="product-buy" onClick={handleAddToCart} disabled={adding || cartBusy || !variant?.availableForSale}>{adding ? <LoaderCircle size={13} className="spin" /> : <ShoppingBag size={13} />} {variant?.availableForSale ? "Add to bag" : "Sold out"}</button>
-        </> : <button className="product-buy" type="button" disabled aria-disabled="true" title="Online ordering will be available after Shopify configuration"><ShoppingBag size={13} /> Online ordering unavailable</button>}
+        </> : <button className="product-buy" type="button" disabled aria-disabled="true" title={error ?? (loading ? "Loading Shopify products…" : "This product is not currently published on Shopify")}><ShoppingBag size={13} /> {!configured ? "Shopify not configured" : loading ? "Loading prices…" : error ? "Shopify unavailable" : "Product unavailable"}</button>}
       </div>
       <p className="product-notes">{product.notes}</p>
       <a className="product-support-link" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={11} /> Need help? WhatsApp</a>

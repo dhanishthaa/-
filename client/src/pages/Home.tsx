@@ -37,7 +37,7 @@ export default function Home() {
   const [productDialogOpen, setProductDialogOpen] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
   const editorialRootRef = useRef<HTMLDivElement | null>(null);
-  const { commerceProducts, enrichProducts } = useShopify();
+  const { commerceProducts, enrichProducts, error } = useShopify();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -193,6 +193,7 @@ export default function Home() {
       </section>
 
       <section id="collection" className="collection-section"><div className="section-heading"><Reveal><h2 dangerouslySetInnerHTML={{ __html: content("home-collection-heading", "Find your<br><em>signature.</em>") }} /></Reveal><Reveal delay={80}><p dangerouslySetInnerHTML={{ __html: content("home-collection-copy", "Each isth composition is made to be worn close. Browse by feeling, not by family.") }} /></Reveal></div>
+        {error && <p className="cart-error" role="alert">Shopify purchasing is unavailable: {error}</p>}
         <Reveal className="collection-editorial-photo" delay={100}><div aria-hidden="true" /></Reveal>
         <div className="featured-grid">{featured.map((product, index) => <Reveal key={product.id} delay={index * 80}><ProductBottle product={product} onOpen={openProduct} /></Reveal>)}<Reveal delay={150} className="collection-note"><div className="note-card"><h3>Not a perfume<br /><em>for everyone.</em></h3><p>It is a signature for the person who found it.</p><a href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappText)}`} target="_blank">Ask the house <MoveUpRight size={14} /></a></div></Reveal></div>
         <div className="catalog-heading"><div><p className="eyebrow catalog-label">THE COLLECTION</p></div></div>

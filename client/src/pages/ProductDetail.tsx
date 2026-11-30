@@ -18,7 +18,7 @@ export default function ProductDetail() {
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
-  const { commerceProducts, enrichProducts, configured, addToCart, buyNow, cartBusy } = useShopify();
+  const { commerceProducts, enrichProducts, configured, error, addToCart, buyNow, cartBusy } = useShopify();
 
   useEffect(() => {
     let active = true;
@@ -84,6 +84,7 @@ export default function ProductDetail() {
             <p className="product-detail-kicker">ISTH · {product.collection}</p>
             <h1 id="product-detail-title">{product.name}</h1>
             <p className="product-detail-description">{product.description}</p>
+            {error && <p className="cart-error" role="alert">Shopify purchasing is unavailable: {error}</p>}
             {configured && variants.length > 0 && <div className="product-commerce-panel" aria-label="Purchase options">
               <div className="product-commerce-price">{selectedVariant && formatPrice(selectedVariant.price, selectedVariant.currencyCode)}</div>
               <div className="product-commerce-options" role="group" aria-label="Choose size">
