@@ -21,7 +21,8 @@ type StorefrontProduct = {
 export type ShopifyCartLine = {
   id: string;
   quantity: number;
-  merchandise: { id: string; title: string; product: { title: string; handle: string }; price: { amount: string; currencyCode: string } };
+  cost: { amountPerQuantity: { amount: string; currencyCode: string }; totalAmount: { amount: string; currencyCode: string } };
+  merchandise: { id: string; title: string; product: { title: string; handle: string; featuredImage?: { url: string; altText?: string | null } | null }; price: { amount: string; currencyCode: string } };
 };
 
 export type ShopifyCart = {
@@ -70,11 +71,12 @@ const CART_FRAGMENT = `#graphql
       nodes {
         id
         quantity
+        cost { amountPerQuantity { amount currencyCode } totalAmount { amount currencyCode } }
         merchandise {
           ... on ProductVariant {
             id
             title
-            product { title handle }
+            product { title handle featuredImage { url altText } }
             price { amount currencyCode }
           }
         }

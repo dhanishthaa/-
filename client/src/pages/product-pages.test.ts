@@ -19,11 +19,13 @@ const currentProductSlugs = [
 ];
 
 describe("indexable product pages", () => {
-  it("connects each product card to its canonical name-based route without replacing Buy Now", () => {
+  it("connects each product card to its canonical route and keeps unsupported ordering disabled", () => {
     const card = readProjectFile("client/src/components/ProductBottle.tsx");
     const app = readProjectFile("client/src/App.tsx");
     expect(card).toContain("href={getProductPagePath(product)}");
-    expect(card).toContain('onClick={() => window.open(whatsappUrl, "_blank", "noopener,noreferrer")}');
+    expect(card).toContain('disabled aria-disabled="true"');
+    expect(card).toContain("Choose ${product.name} size");
+    expect(card).not.toContain('window.open(whatsappUrl');
     expect(app).toContain('<Route path="/products/:productId" component={ProductDetail} />');
     expect(defaultProducts).toHaveLength(10);
     expect(defaultProducts.map(getProductRouteSlug)).toEqual(currentProductSlugs);
@@ -43,13 +45,14 @@ describe("indexable product pages", () => {
     expect(readProjectFile("server/index.ts")).toContain("res.redirect(301");
   });
 
-  it("shows published catalog descriptions and notes and retains WhatsApp ordering without invented offers", () => {
+  it("shows published descriptions and notes while keeping WhatsApp for questions, not orders", () => {
     const detail = readProjectFile("client/src/pages/ProductDetail.tsx");
     expect(detail).toContain("findProductByRouteSlug");
     expect(detail).toContain("{product.description}");
     expect(detail).toContain("{product.notes}");
     expect(detail).toContain("DEFAULT_WHATSAPP_NUMBER");
-    expect(detail).toContain("Ask ISTH on WhatsApp for current ordering details");
+    expect(detail).toContain("Our fragrance team can help.");
+    expect(detail).not.toContain("current ordering details");
     expect(detail).not.toMatch(/₹|aggregateRating|ratingValue|\\bOffer\\b/);
   });
 
@@ -62,6 +65,22 @@ describe("indexable product pages", () => {
     expect(vite).not.toContain("PRODUCT_ROUTE_ALIASES.forEach");
     expect(gallery).toContain('role="img" aria-label={`${product.name} bottle illustration; no product photograph is available`}');
     expect(gallery).toContain("onError={() => setFailedImageUrl(current.url)}");
+  });
+
+  it("routes to a Shopify-backed full cart and opens the drawer after a successful add", () => {
+    const app = readProjectFile("client/src/App.tsx");
+    const context = readProjectFile("client/src/contexts/ShopifyContext.tsx");
+    const drawer = readProjectFile("client/src/components/CartDrawer.tsx");
+    const cart = readProjectFile("client/src/pages/Cart.tsx");
+    const shopify = readProjectFile("client/src/lib/shopify.ts");
+    const vite = readProjectFile("vite.config.ts");
+    expect(app).toContain('<Route path="/cart" component={Cart} />');
+    expect(context).toContain('new Event("isth:cart-open")');
+    expect(drawer).toContain('window.addEventListener("isth:cart-open"');
+    expect(cart).toContain("Proceed to checkout");
+    expect(cart).toContain("updateLine(line.id");
+    expect(shopify).toContain("featuredImage { url altText }");
+    expect(vite).toContain('path.join(outputDirectory, "cart", "index.html")');
   });
 
   it("publishes a useful note-led comparison guide without rankings or performance claims", () => {

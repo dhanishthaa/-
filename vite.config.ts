@@ -243,6 +243,12 @@ function vitePluginStaticSeoDocuments(): Plugin {
         fs.mkdirSync(path.dirname(filePath), { recursive: true });
         fs.writeFileSync(filePath, html, "utf8");
       });
+      let cartHtml = replaceBlock(templateHtml, "<!--isth-seo-head-start-->", "<!--isth-seo-head-end-->", '<title>Your Bag | ISTH</title><meta name="description" content="Review your selected ISTH fragrances and continue to secure Shopify checkout."><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://isth.in/cart/">');
+      cartHtml = replaceBlock(cartHtml, "<!--isth-seo-noscript-start-->", "<!--isth-seo-noscript-end-->", "");
+      cartHtml = cartHtml.replace(/<link rel="preload" as="image"[^>]*\/>\s*/g, "");
+      const cartPath = path.join(outputDirectory, "cart", "index.html");
+      fs.mkdirSync(path.dirname(cartPath), { recursive: true });
+      fs.writeFileSync(cartPath, cartHtml, "utf8");
     },
   };
 }

@@ -49,8 +49,12 @@ export default function ProductDetail() {
   const handleAddToCart = async () => {
     if (!selectedVariant?.availableForSale) return toast.error("This size is currently unavailable.");
     setAdding(true);
-    try { await addToCart(selectedVariant.id, quantity); toast.success(`${product.name} added to your bag.`); } catch { /* Provider exposes the error state. */ }
+    try { await addToCart(selectedVariant.id, quantity); toast.success(`${product.name} added to your bag.`); } catch { toast.error("We couldn't add this fragrance. Please try again."); }
     finally { setAdding(false); }
+  };
+  const handleBuyNow = async () => {
+    if (!selectedVariant?.availableForSale) return toast.error("This size is currently unavailable.");
+    try { await buyNow(selectedVariant.id, quantity); } catch { toast.error("We couldn't open Shopify checkout. Please try again."); }
   };
 
   return (
@@ -85,7 +89,7 @@ export default function ProductDetail() {
               <div className="product-commerce-options" role="group" aria-label="Choose size">
                 {variants.map((variant) => <button key={variant.id} type="button" className={variant.id === selectedVariant?.id ? "is-selected" : ""} disabled={!variant.availableForSale} onClick={() => setSelectedVariantId(variant.id)}>{variant.size}<span>{variant.availableForSale ? formatPrice(variant.price, variant.currencyCode) : "Sold out"}</span></button>)}
               </div>
-              <div className="product-commerce-actions"><label>Quantity <select value={quantity} onChange={(event) => setQuantity(Math.max(1, Number(event.target.value)))} aria-label="Quantity">{[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}</option>)}</select></label><button className="cherry-button" type="button" onClick={handleAddToCart} disabled={adding || cartBusy || !selectedVariant?.availableForSale}>{adding ? <LoaderCircle size={16} className="spin" /> : <ShoppingBag size={16} />} Add to bag</button><button className="product-buy-now" type="button" onClick={() => selectedVariant && buyNow(selectedVariant.id, quantity)} disabled={cartBusy || !selectedVariant?.availableForSale}>Buy now</button></div>
+              <div className="product-commerce-actions"><label>Quantity <select value={quantity} onChange={(event) => setQuantity(Math.max(1, Number(event.target.value)))} aria-label="Quantity">{[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}</option>)}</select></label><button className="cherry-button" type="button" onClick={handleAddToCart} disabled={adding || cartBusy || !selectedVariant?.availableForSale}>{adding ? <LoaderCircle size={16} className="spin" /> : <ShoppingBag size={16} />} Add to bag</button><button className="product-buy-now" type="button" onClick={handleBuyNow} disabled={cartBusy || !selectedVariant?.availableForSale}>Buy now</button></div>
               <p className="product-availability">{selectedVariant?.availableForSale ? "Available to order" : "Currently unavailable"}</p>
             </div>}
             <div className="product-detail-notes">
@@ -102,7 +106,7 @@ export default function ProductDetail() {
                 </div>
               ))}
             </section>
-            <p className="product-detail-order-note">Ask ISTH on WhatsApp for current ordering details, including price and available sizes.</p>
+            <p className="product-detail-order-note">{configured ? "Need a little more detail before choosing? Our fragrance team can help." : "Online ordering will be available once the Shopify Storefront connection is configured."}</p>
             <div className="product-detail-actions">
               <a className="cherry-button" href={whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> Ask about this scent</a>
               <Link className="product-detail-back" href="/home/#collection"><ArrowLeft size={14} /> Back to the collection</Link>

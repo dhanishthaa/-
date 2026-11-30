@@ -37,8 +37,10 @@ Implemented in the existing React/Vite architecture without redesigning the ISTH
 - Dynamic Shopify product variants, prices, currency, availability, and SKU metadata.
 - Shopify Cart API operations: cart creation, line add, line update, line removal, persistent cart ID, subtotal, cart count, and Shopify checkout URL.
 - Product-card Add to Bag CTA with real Shopify price and availability when Storefront API is configured.
+- Product cards let customers select an available Shopify variant before adding it; when Storefront is not configured, purchase actions are disabled rather than redirected to WhatsApp.
 - Product-detail size selection, quantity selector, live price, availability state, Add to Bag, and Buy Now.
-- Premium cart drawer in the existing navigation style.
+- Premium cart drawer in the existing navigation style, automatically opened after a successful add, with item imagery, per-line subtotal, quantity controls, removal, and a link to the full cart.
+- Dedicated responsive `/cart/` page backed by Shopify cart data.
 - WhatsApp retained as secondary support; it is not used by Add to Bag, Buy Now, or Proceed to Checkout.
 - Safe fallback preserved when Storefront credentials are not configured: the current catalogue and existing WhatsApp support continue to work, without fake prices or inventory.
 
@@ -54,10 +56,11 @@ VITE_SHOPIFY_API_VERSION=<store-supported-stable-version>
 
 Never add an Admin API token, private app token, or service credential to any `VITE_` variable. Payment providers, INR, UPI, COD, taxes, and shipping remain Shopify Admin configuration items and are not claimed active by this code until configured and tested in Shopify checkout.
 
+The repository's checked-in workflow currently deploys to GitHub Pages (not Cloudflare Pages). It now reads the three `VITE_SHOPIFY_*` values from GitHub Actions repository secrets during the Vite build; configure those secrets if GitHub Pages remains the target. No Cloudflare Pages configuration was found in this repository, so the active production deployment target must be confirmed/configured outside this change. Storefront credentials are not present in the checked-out environment, and no live cart/checkout operation was attempted.
+
 ## Verification
 
-- TypeScript check passed.
-- Existing test suite passed: 56 tests.
-- Production build passed.
+- Existing baseline notes report a TypeScript check, 56 tests, and production build passing before the current changes.
+- Re-run `pnpm check`, `pnpm test`, and `pnpm build` after the current changes before deployment.
 - Shopify read-back verified all 10 products and all 20 confirmed SKUs.
 - Live Storefront product/cart/checkout testing is pending until the public Storefront token and exact stable API version are configured in the deployment environment.
