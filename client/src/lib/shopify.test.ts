@@ -4,14 +4,14 @@ import { mergeShopifyProducts, normalizeShopifyApiVersion, normalizeShopifyCart,
 
 describe("Shopify configuration normalization", () => {
   it("accepts a bare host and a full HTTPS URL without duplicating the scheme", () => {
-    expect(normalizeShopifyStoreDomain("08ia9g-ay.myshopify.com")).toBe("08ia9g-ay.myshopify.com");
-    expect(normalizeShopifyStoreDomain("https://08ia9g-ay.myshopify.com/")).toBe("08ia9g-ay.myshopify.com");
+    expect(normalizeShopifyStoreDomain("08iag9-ay.myshopify.com")).toBe("08iag9-ay.myshopify.com");
+    expect(normalizeShopifyStoreDomain("https://08iag9-ay.myshopify.com/")).toBe("08iag9-ay.myshopify.com");
     expect(normalizeShopifyStoreDomain(" https://SHOP.EXAMPLE.COM/ ")).toBe("shop.example.com");
   });
 
   it("rejects malformed domains and defaults an empty API version to the current version", () => {
-    expect(normalizeShopifyStoreDomain("https://08ia9g-ay.myshopify.com/store")).toBeNull();
-    expect(normalizeShopifyStoreDomain("http://08ia9g-ay.myshopify.com")).toBeNull();
+    expect(normalizeShopifyStoreDomain("https://08iag9-ay.myshopify.com/store")).toBeNull();
+    expect(normalizeShopifyStoreDomain("http://08iag9-ay.myshopify.com")).toBeNull();
     expect(normalizeShopifyApiVersion("")).toBe("2026-10");
     expect(normalizeShopifyApiVersion("2026-10")).toBe("2026-10");
     expect(normalizeShopifyApiVersion("2026-08")).toBeNull();

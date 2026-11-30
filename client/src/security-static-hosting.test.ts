@@ -23,7 +23,7 @@ describe("static-host security policy", () => {
     expect(indexDocument).toContain("object-src 'none'");
     expect(indexDocument).toContain("base-uri 'self'");
     expect(indexDocument).toContain("connect-src 'self' https://nhdjqitrvyblhmbpgkax.supabase.co");
-    expect(indexDocument).toContain("https://08ia9g-ay.myshopify.com");
+    expect(indexDocument).toContain("https://08iag9-ay.myshopify.com");
     expect(indexDocument).not.toMatch(/connect-src[^\"]*https:\/\/\*\.(?:myshopify|shopify)\.com/);
     expect(indexDocument).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");
     expect(indexDocument).toContain("font-src 'self' data: https://fonts.gstatic.com");
@@ -31,10 +31,10 @@ describe("static-host security policy", () => {
     expect(homeDocument).toContain("script-src 'self' https://www.instagram.com");
     expect(homeDocument).toContain("frame-src https://www.instagram.com");
     securityDocuments.forEach((document) => {
-      expect(document).toContain("https://08ia9g-ay.myshopify.com");
+      expect(document).toContain("https://08iag9-ay.myshopify.com");
       expect(document).not.toMatch(/connect-src[^\"]*https:\/\/\*\.(?:myshopify|shopify)\.com/);
     });
-    expect(serverDocument).toContain("https://08ia9g-ay.myshopify.com");
+    expect(serverDocument).toContain("https://08iag9-ay.myshopify.com");
     expect(serverDocument).not.toMatch(/connect-src[^\"]*https:\/\/\*\.(?:myshopify|shopify)\.com/);
     expect(cloudflareHeaders).not.toContain("Content-Security-Policy");
   });

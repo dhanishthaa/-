@@ -46,7 +46,7 @@ Implemented in the existing React/Vite architecture without redesigning the ISTH
 
 ## Required deployment configuration
 
-The connected Admin API is separate from the browser Storefront API. Add these **public Storefront** values to the Cloudflare Pages build environment and local `.env` when testing:
+The connected Admin API is separate from the browser Storefront API. The public store domain is set in the GitHub Pages workflow; use these values in local `.env` only when testing locally:
 
 ```text
 VITE_SHOPIFY_STORE_DOMAIN=<actual-store-domain>.myshopify.com
@@ -56,7 +56,7 @@ VITE_SHOPIFY_API_VERSION=<store-supported-stable-version>
 
 Never add an Admin API token, private app token, or service credential to any `VITE_` variable. Payment providers, INR, UPI, COD, taxes, and shipping remain Shopify Admin configuration items and are not claimed active by this code until configured and tested in Shopify checkout.
 
-The repository's checked-in workflow currently deploys to GitHub Pages (not Cloudflare Pages). It now reads the three `VITE_SHOPIFY_*` values from GitHub Actions repository secrets during the Vite build; configure those secrets if GitHub Pages remains the target. No Cloudflare Pages configuration was found in this repository, so the active production deployment target must be confirmed/configured outside this change. Storefront credentials are not present in the checked-out environment, and no live cart/checkout operation was attempted.
+The checked-in GitHub Actions workflow also deploys a separate copy to `https://dhanishthaa.github.io/-/` (the GitHub Pages configuration has no custom domain). However, the latest main commit has a successful `Cloudflare Pages` check from the Cloudflare Workers and Pages app for project `isth`, and `https://isth.in/` is served by Cloudflare; this confirms pushes to this repository trigger the production Cloudflare Pages integration as well. The public store domain is set to the Admin-confirmed `08iag9-ay.myshopify.com`; the Storefront token and API version remain expected as protected GitHub Actions secrets. Verify the Cloudflare deployment check and the live `isth.in` origin after each push. The public Storefront token was not printed or copied.
 
 ## Verification
 
