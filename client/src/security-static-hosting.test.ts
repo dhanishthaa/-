@@ -5,6 +5,8 @@ import { SEO_PAGES, renderStaticSeoHead } from "./seo/site";
 const indexDocument = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const homeDocument = readFileSync(new URL("../home/index.html", import.meta.url), "utf8");
 const adminDocument = readFileSync(new URL("../isth/frag/minda/index.html", import.meta.url), "utf8");
+const serverDocument = readFileSync(new URL("../../server/index.ts", import.meta.url), "utf8");
+const cloudflareHeaders = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
 const routeDocuments = [
   homeDocument,
   readFileSync(new URL("../about/index.html", import.meta.url), "utf8"),
@@ -21,13 +23,20 @@ describe("static-host security policy", () => {
     expect(indexDocument).toContain("object-src 'none'");
     expect(indexDocument).toContain("base-uri 'self'");
     expect(indexDocument).toContain("connect-src 'self' https://nhdjqitrvyblhmbpgkax.supabase.co");
-    expect(indexDocument).toContain("https://*.myshopify.com https://*.shopify.com");
+    expect(indexDocument).toContain("https://08ia9g-ay.myshopify.com");
+    expect(indexDocument).not.toMatch(/connect-src[^\"]*https:\/\/\*\.(?:myshopify|shopify)\.com/);
     expect(indexDocument).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");
     expect(indexDocument).toContain("font-src 'self' data: https://fonts.gstatic.com");
     expect(indexDocument).not.toContain("script-src 'self' 'unsafe-inline'");
     expect(homeDocument).toContain("script-src 'self' https://www.instagram.com");
     expect(homeDocument).toContain("frame-src https://www.instagram.com");
-    securityDocuments.forEach((document) => expect(document).toContain("https://*.myshopify.com https://*.shopify.com"));
+    securityDocuments.forEach((document) => {
+      expect(document).toContain("https://08ia9g-ay.myshopify.com");
+      expect(document).not.toMatch(/connect-src[^\"]*https:\/\/\*\.(?:myshopify|shopify)\.com/);
+    });
+    expect(serverDocument).toContain("https://08ia9g-ay.myshopify.com");
+    expect(serverDocument).not.toMatch(/connect-src[^\"]*https:\/\/\*\.(?:myshopify|shopify)\.com/);
+    expect(cloudflareHeaders).not.toContain("Content-Security-Policy");
   });
 
   it("keeps the landing route bootstrap and its initial paint styles in same-origin assets", () => {
