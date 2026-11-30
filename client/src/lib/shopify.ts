@@ -1,42 +1,9 @@
 import type { Product, ProductCommerce, ProductVariant } from "@/data/products";
 import { getProductRouteSlug, slugifyProductName } from "@/data/products";
 
-const DEFAULT_SHOPIFY_API_VERSION = "2026-10";
-const rawStoreDomain = String(import.meta.env.VITE_SHOPIFY_STORE_DOMAIN ?? "").trim();
-const storefrontToken = String(import.meta.env.VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN ?? "").trim();
-const rawApiVersion = String(import.meta.env.VITE_SHOPIFY_API_VERSION ?? "").trim();
-
-export function normalizeShopifyStoreDomain(value: string) {
-  const input = value.trim();
-  if (!input) return null;
-  try {
-    const url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(input) ? input : `https://${input}`);
-    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || (url.pathname !== "/" && url.pathname !== "")) return null;
-    if (!url.hostname.includes(".")) return null;
-    return url.hostname.toLowerCase();
-  } catch {
-    return null;
-  }
-}
-
-export function normalizeShopifyApiVersion(value: string) {
-  const version = value.trim() || DEFAULT_SHOPIFY_API_VERSION;
-  return /^\d{4}-(01|04|07|10)$/.test(version) ? version : null;
-}
-
-const storeDomain = normalizeShopifyStoreDomain(rawStoreDomain);
-const apiVersion = normalizeShopifyApiVersion(rawApiVersion);
-export const shopifyConfigurationError = !rawStoreDomain
-  ? "Shopify Storefront is not configured: set VITE_SHOPIFY_STORE_DOMAIN."
-  : !storeDomain
-    ? "VITE_SHOPIFY_STORE_DOMAIN must be an HTTPS Shopify store domain or host without a path."
-    : !storefrontToken || storefrontToken.includes("%VITE_")
-      ? "Shopify Storefront is not configured: set VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN to a public Storefront API token."
-      : !apiVersion
-        ? "VITE_SHOPIFY_API_VERSION must be a quarterly version such as 2026-10."
-        : null;
-export const isShopifyConfigured = shopifyConfigurationError === null;
-const endpoint = isShopifyConfigured ? `https://${storeDomain}/api/${apiVersion}/graphql.json` : "";
+export const SHOPIFY_API_PROXY_PATH = "/api/shopify";
+export const shopifyConfigurationError: string | null = null;
+export const isShopifyConfigured = true;
 const CART_STORAGE_KEY = "isth-shopify-cart-id";
 
 type GraphQlResponse<T> = { data?: T; errors?: Array<{ message?: string }> };
@@ -44,9 +11,9 @@ type StorefrontProduct = {
   id: string;
   handle: string;
   title: string;
-  descriptionHtml: string;
+  description: string;
   featuredImage?: { url: string; altText?: string | null } | null;
-  variants: { nodes: Array<{ id: string; title: string; availableForSale: boolean; sku?: string | null; price: { amount: string; currencyCode: string }; selectedOptions: Array<{ name: string; value: string }> }> };
+  variants: { nodes: Array<{ id: string; title: string; availableForSale: boolean; sku?: string | null; price: { amount: string; currencyCode: string }; compareAtPrice?: { amount: string; currencyCode: string } | null; selectedOptions: Array<{ name: string; value: string }> }> };
 };
 type StorefrontProductConnection = {
   nodes: StorefrontProduct[];
@@ -77,7 +44,7 @@ const PRODUCT_QUERY = `#graphql
         id
         handle
         title
-        descriptionHtml
+        description
         featuredImage { url altText }
         variants(first: 100) {
           nodes {
@@ -86,6 +53,7 @@ const PRODUCT_QUERY = `#graphql
             availableForSale
             sku
             price { amount currencyCode }
+            compareAtPrice { amount currencyCode }
             selectedOptions { name value }
           }
         }
@@ -137,15 +105,16 @@ async function storefrontRequest<T>(query: string, variables?: Record<string, un
   if (!isShopifyConfigured) throw new Error(shopifyConfigurationError ?? "Shopify Storefront API is not configured.");
   let response: Response;
   try {
-    response = await fetch(endpoint, {
+    response = await fetch(SHOPIFY_API_PROXY_PATH, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": storefrontToken },
+      credentials: "omit",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, variables }),
     });
   } catch (cause) {
     const detail = cause instanceof Error ? cause.message : String(cause);
-    console.error("[ISTH Shopify] Storefront network request failed", { endpoint, detail });
-    throw new Error(`Could not reach Shopify Storefront API at ${endpoint}. Check the public store domain, API version, and Content-Security-Policy connect-src. ${detail}`);
+    console.error("[ISTH Shopify] Storefront proxy request failed", { path: SHOPIFY_API_PROXY_PATH, detail });
+    throw new Error(`Could not reach the ISTH Shopify API proxy at ${SHOPIFY_API_PROXY_PATH}. ${detail}`);
   }
 
   const responseText = await response.text();
@@ -154,18 +123,18 @@ async function storefrontRequest<T>(query: string, variables?: Record<string, un
     payload = JSON.parse(responseText) as GraphQlResponse<T>;
   } catch {
     const message = `Shopify returned a non-JSON response (${response.status} ${response.statusText}).`;
-    console.error("[ISTH Shopify] Invalid response", { endpoint, status: response.status, statusText: response.statusText });
+    console.error("[ISTH Shopify] Invalid proxy response", { path: SHOPIFY_API_PROXY_PATH, status: response.status, statusText: response.statusText });
     throw new Error(message);
   }
   if (!response.ok) {
     const details = payload.errors?.map((error) => error.message).filter(Boolean).join("; ");
     const message = `Shopify request failed (${response.status} ${response.statusText})${details ? `: ${details}` : ""}.`;
-    console.error("[ISTH Shopify] HTTP request failed", { endpoint, status: response.status, statusText: response.statusText, details });
+    console.error("[ISTH Shopify] HTTP proxy request failed", { path: SHOPIFY_API_PROXY_PATH, status: response.status, statusText: response.statusText, details });
     throw new Error(message);
   }
   if (payload.errors?.length) {
     const details = payload.errors.map((error) => error.message).filter(Boolean).join("; ");
-    console.error("[ISTH Shopify] GraphQL request failed", { endpoint, details });
+    console.error("[ISTH Shopify] GraphQL request failed", { path: SHOPIFY_API_PROXY_PATH, details });
     throw new Error(details || "Shopify GraphQL request failed.");
   }
   if (!payload.data) throw new Error("Shopify returned no data.");
@@ -182,6 +151,8 @@ function toCommerceProduct(product: StorefrontProduct): ProductCommerce {
     title: variant.title,
     size: sizeForVariant(variant),
     price: variant.price.amount,
+    compareAtPrice: variant.compareAtPrice?.amount ?? null,
+    compareAtCurrencyCode: variant.compareAtPrice?.currencyCode ?? null,
     currencyCode: variant.price.currencyCode,
     availableForSale: variant.availableForSale,
     sku: variant.sku,
@@ -204,6 +175,7 @@ export async function fetchShopifyCommerceProducts() {
   return products.map((product) => ({
     title: product.title,
     handle: product.handle,
+    description: product.description,
     commerce: toCommerceProduct(product),
     image: product.featuredImage?.url,
   }));
@@ -241,7 +213,7 @@ export function mergeShopifyProducts(products: Product[], remote: Awaited<Return
       console.warn("[ISTH Shopify] No published Shopify product matched the local catalog item", { productId: product.id, productName: product.name });
       return product;
     }
-    return { ...product, name: match.title, commerce: match.commerce, image: match.image || product.image };
+    return { ...product, name: match.title, description: match.description || product.description, commerce: match.commerce, image: match.image || product.image };
   }).sort((left, right) => skuSequence(left) - skuSequence(right));
 }
 

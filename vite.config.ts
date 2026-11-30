@@ -3,9 +3,10 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import fs from "node:fs";
 import path from "node:path";
-import { defineConfig, type Plugin, type ViteDevServer } from "vite";
+import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from "vite";
 import { vitePluginManusRuntime } from "vite-plugin-manus-runtime";
 import { INDEXABLE_SEO_PAGES, SEO_PAGES, renderStaticNoscript, renderStaticSeoHead, type SeoPageId } from "./client/src/seo/site";
+import { onRequest as handleShopifyRequest, type ShopifyEnvironment } from "./functions/api/shopify.ts";
 
 // =============================================================================
 // Manus Debug Collector - Vite Plugin
@@ -204,7 +205,57 @@ function vitePluginStorageProxy(): Plugin {
   };
 }
 
-const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy()];
+function vitePluginShopifyDevProxy(): Plugin {
+  let bindings: ShopifyEnvironment = {};
+  return {
+    name: "isth-shopify-dev-proxy",
+    apply: "serve",
+    configResolved(config) {
+      const env = loadEnv(config.mode, PROJECT_ROOT, "");
+      bindings = {
+        SHOPIFY_STORE_DOMAIN: env.SHOPIFY_STORE_DOMAIN,
+        SHOPIFY_STOREFRONT_ACCESS_TOKEN: env.SHOPIFY_STOREFRONT_ACCESS_TOKEN,
+        SHOPIFY_API_VERSION: env.SHOPIFY_API_VERSION,
+      };
+    },
+    configureServer(server: ViteDevServer) {
+      server.middlewares.use(async (req, res, next) => {
+        if (req.url?.split("?", 1)[0] !== "/api/shopify") return next();
+
+        try {
+          const method = req.method ?? "GET";
+          let body: string | undefined;
+          if (method !== "GET" && method !== "HEAD") {
+            const chunks: Buffer[] = [];
+            for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+            body = Buffer.concat(chunks).toString("utf8");
+          }
+
+          const headers = new Headers();
+          for (const name of ["content-type", "origin", "content-length"] as const) {
+            const value = req.headers[name];
+            if (typeof value === "string") headers.set(name, value);
+          }
+          const origin = headers.get("origin") ?? `http://${req.headers.host ?? "localhost"}`;
+          const request = new Request(new URL("/api/shopify", origin), {
+            method,
+            headers,
+            ...(body === undefined ? {} : { body }),
+          });
+          const response = await handleShopifyRequest({ request, env: bindings });
+          res.statusCode = response.status;
+          response.headers.forEach((value, name) => res.setHeader(name, value));
+          res.end(Buffer.from(await response.arrayBuffer()));
+        } catch {
+          res.writeHead(502, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+          res.end(JSON.stringify({ errors: [{ message: "Could not reach the Shopify Storefront API." }] }));
+        }
+      });
+    },
+  };
+}
+
+const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy(), vitePluginShopifyDevProxy()];
 
 function vitePluginStaticSeoDocuments(): Plugin {
   const pageIdForDocument = (pathOrFilename: string): Exclude<SeoPageId, "product"> => {

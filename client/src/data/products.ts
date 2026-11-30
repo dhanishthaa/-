@@ -3,6 +3,8 @@ export type ProductVariant = {
   title: string;
   size: string;
   price: string;
+  compareAtPrice?: string | null;
+  compareAtCurrencyCode?: string | null;
   currencyCode: string;
   availableForSale: boolean;
   quantityAvailable?: number | null;

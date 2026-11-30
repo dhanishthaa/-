@@ -33,8 +33,9 @@ The storefront collection uses the same sequence when Shopify commerce data is a
 
 Implemented in the existing React/Vite architecture without redesigning the ISTH visual system:
 
-- Browser-safe Shopify Storefront GraphQL client with environment-based store domain, API version, and public Storefront token.
-- Dynamic Shopify product variants, prices, currency, availability, and SKU metadata.
+- Browser client sends GraphQL JSON to the same-origin `/api/shopify` route; it no longer constructs a Shopify URL or includes a Shopify token in JavaScript.
+- Cloudflare Pages Function validates same-origin POST requests and proxies to the configured Shopify Storefront endpoint using the public `X-Shopify-Storefront-Access-Token` header. It never uses Admin API credentials and does not log token values.
+- Shopify product mapping includes live plain-text descriptions, variant prices/currency, optional compare-at prices, availability, and SKU metadata.
 - Shopify Cart API operations: cart creation, line add, line update, line removal, persistent cart ID, subtotal, cart count, and Shopify checkout URL.
 - Product-card Add to Bag CTA with real Shopify price and availability when Storefront API is configured.
 - Product cards let customers select an available Shopify variant before adding it; when Storefront is not configured, purchase actions are disabled rather than redirected to WhatsApp.
@@ -42,25 +43,26 @@ Implemented in the existing React/Vite architecture without redesigning the ISTH
 - Premium cart drawer in the existing navigation style, automatically opened after a successful add, with item imagery, per-line subtotal, quantity controls, removal, and a link to the full cart.
 - Dedicated responsive `/cart/` page backed by Shopify cart data.
 - WhatsApp retained as secondary support; it is not used by Add to Bag, Buy Now, or Proceed to Checkout.
-- Safe fallback preserved when Storefront credentials are not configured: the current catalogue and existing WhatsApp support continue to work, without fake prices or inventory.
+- The existing catalogue and WhatsApp support remain intact; prices and stock are not invented in the client.
 
 ## Required deployment configuration
 
-The connected Admin API is separate from the browser Storefront API. The public store domain is set in the GitHub Pages workflow; use these values in local `.env` only when testing locally:
+The connected Admin API is separate from the public Storefront API. Add these as Cloudflare Pages **runtime bindings** for the Production environment (and Preview only if it is used):
 
 ```text
-VITE_SHOPIFY_STORE_DOMAIN=<actual-store-domain>.myshopify.com
-VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN=<public-storefront-token>
-VITE_SHOPIFY_API_VERSION=<store-supported-stable-version>
+SHOPIFY_STORE_DOMAIN=08iag9-ay.myshopify.com
+SHOPIFY_STOREFRONT_ACCESS_TOKEN=<public-storefront-token>
+SHOPIFY_API_VERSION=2026-10
 ```
 
-Never add an Admin API token, private app token, or service credential to any `VITE_` variable. Payment providers, INR, UPI, COD, taxes, and shipping remain Shopify Admin configuration items and are not claimed active by this code until configured and tested in Shopify checkout.
+The configured token must be the existing **public Storefront API token**; the function intentionally uses the public Storefront header observed in the existing browser client. Do not use an Admin API token. Remove obsolete `VITE_SHOPIFY_*` build variables from Cloudflare and do not pass Shopify variables into the GitHub Pages build. Supabase remains configured through its existing public VITE variables. Payment providers, INR, UPI, COD, taxes, and shipping remain Shopify Admin configuration items and are not claimed active by this code until configured and tested in Shopify checkout.
 
-The checked-in GitHub Actions workflow also deploys a separate copy to `https://dhanishthaa.github.io/-/` (the GitHub Pages configuration has no custom domain). However, the latest main commit has a successful `Cloudflare Pages` check from the Cloudflare Workers and Pages app for project `isth`, and `https://isth.in/` is served by Cloudflare; this confirms pushes to this repository trigger the production Cloudflare Pages integration as well. The public store domain is set to the Admin-confirmed `08iag9-ay.myshopify.com`; the Storefront token and API version remain expected as protected GitHub Actions secrets. Verify the Cloudflare deployment check and the live `isth.in` origin after each push. The public Storefront token was not printed or copied.
+The repository also builds a separate static GitHub Pages copy at `https://dhanishthaa.github.io/-/`. GitHub Pages does not execute Cloudflare Pages Functions, so Shopify purchasing is supported on the Cloudflare production site `https://isth.in/`; the GitHub Pages mirror must not receive the Storefront token as a VITE build variable. The Cloudflare Pages Functions directory is the repository-root `functions/` directory, and the Vite static output remains `dist/public`.
 
 ## Verification
 
-- Existing baseline notes report a TypeScript check, 56 tests, and production build passing before the current changes.
-- Re-run `pnpm check`, `pnpm test`, and `pnpm build` after the current changes before deployment.
-- Shopify read-back verified all 10 products and all 20 confirmed SKUs.
-- Live Storefront product/cart/checkout testing is pending until the public Storefront token and exact stable API version are configured in the deployment environment.
+- Root cause: `08ia9g-ay.myshopify.com` was a mistyped host. The Shopify-confirmed permanent domain is `08iag9-ay.myshopify.com`. The typo host's `OPTIONS` response was HTTP 404; the corrected host's preflight was HTTP 200 with the required origin, methods, and headers. The correction alone did not fix the live site because its JS bundle still used the typo.
+- A production-origin GraphQL query from `https://isth.in` to `https://08iag9-ay.myshopify.com/api/2026-10/graphql.json` returned HTTP 200 with 10 products, descriptions, 10 images, 20 variants, INR prices and availability. The `compareAtPrice` field was accepted; no existing variant currently has a compare-at value. Nineteen variants reported `availableForSale: true`. The public Storefront token was used internally and was not printed or saved.
+- Direct Storefront Cart API testing succeeded without placing an order: First Love 10ml at ₹1,099 was created, quantity increased to 2 (subtotal ₹2,198), updated to 3 (subtotal ₹3,297), then removed (empty cart). Shopify returned a secure checkout URL on the corrected store domain. This verifies the direct API only; it does not verify the new same-origin proxy or production UI/cart flow.
+- Local checks passed after the latest code changes: 66 tests, `pnpm check`, `pnpm build`, and `node scripts/prepare-github-pages.mjs`. The prepared browser assets contained no actual Shopify host, Storefront auth header, or `VITE_SHOPIFY` value. A generic `myshopify.com` string appears only in an unrelated runtime navigation detector embedded in HTML; no Shopify endpoint or token is included in the app assets.
+- The live site still serves the old bundle and shows “Shopify unavailable.” The Pages Function has not yet been pushed/deployed and its production bindings have not been confirmed. After deployment and binding configuration, test the same-origin proxy, real catalogue, descriptions/prices/variants/images, cart persistence and mutations, subtotal, Buy Now, and checkout target through the actual production UI on desktop and mobile. Do not place an order or claim completion before those tests succeed.
