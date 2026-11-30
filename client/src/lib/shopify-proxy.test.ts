@@ -21,10 +21,12 @@ describe("Shopify Pages Function proxy", () => {
   beforeEach(() => {
     fetchMock.mockReset();
     vi.stubGlobal("fetch", fetchMock);
+    vi.spyOn(console, "log").mockImplementation(() => {});
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("normalizes only bare myshopify hosts and quarterly API versions", () => {
@@ -98,7 +100,73 @@ describe("Shopify Pages Function proxy", () => {
 
     expect(response.status).toBe(401);
     const responseText = await response.text();
-    expect(JSON.parse(responseText)).toEqual({ errors: [{ message: "Storefront access denied" }] });
+    expect(JSON.parse(responseText).errors[0]).toMatchObject({
+      message: "Shopify Storefront API returned HTTP 401. Storefront access denied",
+      extensions: { stage: "upstream_response", upstreamStatus: 401 },
+    });
     expect(responseText).not.toContain("public-storefront-token-test-value");
+  });
+
+  it("wraps upstream gateway errors as safe JSON and correlates logs without exposing the token", async () => {
+    fetchMock.mockResolvedValue(new Response("error code: 502", {
+      status: 502,
+      headers: { "Content-Type": "text/plain; charset=UTF-8" },
+    }));
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const response = await onRequest({
+      request: makeRequest(JSON.stringify({ query: "query ProductProbe { products(first: 1) { nodes { title } } }" }), { "cf-ray": "test-ray-id" }),
+      env,
+    });
+    const responseText = await response.text();
+    const payload = JSON.parse(responseText);
+
+    expect(response.status).toBe(502);
+    expect(response.headers.get("Content-Type")).toContain("application/json");
+    expect(response.headers.get("X-ISTH-Request-ID")).toBe("test-ray-id");
+    expect(payload.errors[0]).toMatchObject({
+      message: "Shopify Storefront API returned HTTP 502. error code: 502",
+      extensions: { stage: "upstream_response", requestId: "test-ray-id", upstreamStatus: 502 },
+    });
+    expect(responseText).not.toContain("public-storefront-token-test-value");
+    expect(JSON.stringify(errorLog.mock.calls)).not.toContain("public-storefront-token-test-value");
+  });
+
+  it("returns a correlated JSON 502 when the upstream fetch itself rejects", async () => {
+    fetchMock.mockRejectedValue(new TypeError("synthetic network failure"));
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const response = await onRequest({
+      request: makeRequest(JSON.stringify({ query: "query ProductProbe { products(first: 1) { nodes { title } } }" }), { "cf-ray": "fetch-ray-id" }),
+      env,
+    });
+    const payload = await response.json();
+
+    expect(response.status).toBe(502);
+    expect(response.headers.get("X-ISTH-Request-ID")).toBe("fetch-ray-id");
+    expect(payload.errors[0]).toMatchObject({
+      message: "Could not reach the Shopify Storefront API.",
+      extensions: { stage: "upstream_fetch", requestId: "fetch-ray-id" },
+    });
+    expect(JSON.stringify(errorLog.mock.calls)).not.toContain("public-storefront-token-test-value");
+  });
+
+  it("converts unexpected binding-read exceptions into a correlated JSON 500", async () => {
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+    const brokenEnv = new Proxy({} as ShopifyEnvironment, {
+      get() { throw new Error("synthetic binding-read failure"); },
+    });
+
+    const response = await onRequest({ request: makeRequest(JSON.stringify({ query: "query { shop { name } }" }), { "cf-ray": "exception-ray-id" }), env: brokenEnv });
+    const payload = await response.json();
+
+    expect(response.status).toBe(500);
+    expect(response.headers.get("X-ISTH-Request-ID")).toBe("exception-ray-id");
+    expect(payload.errors[0]).toMatchObject({
+      message: "Shopify proxy failed during binding_validation.",
+      extensions: { stage: "binding_validation", requestId: "exception-ray-id" },
+    });
+    expect(JSON.stringify(errorLog.mock.calls)).toContain("unhandled_proxy_exception");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
