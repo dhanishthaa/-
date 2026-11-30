@@ -1,4 +1,4 @@
-import type { Product, ProductCommerce, ProductVariant } from "@/data/products";
+import type { Product, ProductCommerce, ProductMedia, ProductVariant } from "@/data/products";
 import { getProductRouteSlug, slugifyProductName } from "@/data/products";
 
 export const SHOPIFY_API_PROXY_PATH = "/api/shopify";
@@ -13,7 +13,18 @@ type StorefrontProduct = {
   title: string;
   description: string;
   featuredImage?: { url: string; altText?: string | null } | null;
-  variants: { nodes: Array<{ id: string; title: string; availableForSale: boolean; sku?: string | null; price: { amount: string; currencyCode: string }; compareAtPrice?: { amount: string; currencyCode: string } | null; selectedOptions: Array<{ name: string; value: string }> }> };
+  images: { nodes: Array<{ id: string; url: string; altText?: string | null }> };
+  variants: { nodes: Array<{
+    id: string;
+    title: string;
+    availableForSale: boolean;
+    currentlyNotInStock: boolean;
+    quantityAvailable?: number | null;
+    sku?: string | null;
+    price: { amount: string; currencyCode: string };
+    compareAtPrice?: { amount: string; currencyCode: string } | null;
+    selectedOptions: Array<{ name: string; value: string }>;
+  }> };
 };
 type StorefrontProductConnection = {
   nodes: StorefrontProduct[];
@@ -46,11 +57,14 @@ const PRODUCT_QUERY = `#graphql
         title
         description
         featuredImage { url altText }
+        images(first: 20) { nodes { id url altText } }
         variants(first: 100) {
           nodes {
             id
             title
             availableForSale
+            currentlyNotInStock
+            quantityAvailable
             sku
             price { amount currencyCode }
             compareAtPrice { amount currencyCode }
@@ -155,6 +169,8 @@ function toCommerceProduct(product: StorefrontProduct): ProductCommerce {
     compareAtCurrencyCode: variant.compareAtPrice?.currencyCode ?? null,
     currencyCode: variant.price.currencyCode,
     availableForSale: variant.availableForSale,
+    currentlyNotInStock: variant.currentlyNotInStock,
+    quantityAvailable: variant.quantityAvailable ?? null,
     sku: variant.sku,
   }));
   return { id: product.id, handle: product.handle, variants };
@@ -172,13 +188,23 @@ export async function fetchShopifyCommerceProducts() {
     after = data.products.pageInfo.endCursor;
     if (hasNextPage && !after) throw new Error("Shopify returned a product page without a cursor.");
   }
-  return products.map((product) => ({
-    title: product.title,
-    handle: product.handle,
-    description: product.description,
-    commerce: toCommerceProduct(product),
-    image: product.featuredImage?.url,
-  }));
+  return products.map((product) => {
+    const media: ProductMedia[] = product.images.nodes.map((image) => ({
+      id: image.id,
+      kind: "image",
+      url: image.url,
+      fit: "contain",
+      alt: image.altText || product.title,
+    }));
+    return {
+      title: product.title,
+      handle: product.handle,
+      description: product.description,
+      commerce: toCommerceProduct(product),
+      image: product.featuredImage?.url,
+      media,
+    };
+  });
 }
 
 const SHOPIFY_HANDLE_ALIASES_BY_ID: Record<string, string[]> = {
@@ -213,7 +239,10 @@ export function mergeShopifyProducts(products: Product[], remote: Awaited<Return
       console.warn("[ISTH Shopify] No published Shopify product matched the local catalog item", { productId: product.id, productName: product.name });
       return product;
     }
-    return { ...product, name: match.title, description: match.description || product.description, commerce: match.commerce, image: match.image || product.image };
+    const shopifyMedia = match.media ?? [];
+    const shopifyImageUrls = new Set(shopifyMedia.map((item) => item.url));
+    const media = [...shopifyMedia, ...(product.media ?? []).filter((item) => !shopifyImageUrls.has(item.url))];
+    return { ...product, name: match.title, description: match.description || product.description, commerce: match.commerce, image: match.image || product.image, media };
   }).sort((left, right) => skuSequence(left) - skuSequence(right));
 }
 

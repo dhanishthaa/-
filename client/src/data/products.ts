@@ -7,6 +7,7 @@ export type ProductVariant = {
   compareAtCurrencyCode?: string | null;
   currencyCode: string;
   availableForSale: boolean;
+  currentlyNotInStock?: boolean;
   quantityAvailable?: number | null;
   sku?: string | null;
 };

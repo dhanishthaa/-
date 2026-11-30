@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { defaultProducts, getProductRouteSlug } from "@/data/products";
-import { isShopifyConfigured, mergeShopifyProducts, normalizeShopifyCart, SHOPIFY_API_PROXY_PATH, shopifyConfigurationError } from "./shopify";
+import { fetchShopifyCommerceProducts, isShopifyConfigured, mergeShopifyProducts, normalizeShopifyCart, SHOPIFY_API_PROXY_PATH, shopifyConfigurationError } from "./shopify";
 
 describe("Shopify browser transport", () => {
   it("uses a same-origin Pages Function and keeps runtime credentials off the client", () => {
@@ -11,6 +11,44 @@ describe("Shopify browser transport", () => {
 });
 
 describe("Shopify catalog and cart response mapping", () => {
+  it("maps Shopify product galleries and inventory availability from the live Storefront response", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ data: { products: {
+      nodes: [{
+        id: "gid://shopify/Product/1",
+        handle: "first-love",
+        title: "First Love",
+        description: "A live Shopify description.",
+        featuredImage: { url: "https://cdn.shopify.com/first-love-cover.jpg", altText: "Bottle" },
+        images: { nodes: [{ id: "gid://shopify/ProductImage/1", url: "https://cdn.shopify.com/first-love-detail.jpg", altText: "Bottle detail" }] },
+        variants: { nodes: [{
+          id: "gid://shopify/ProductVariant/1",
+          title: "10ml",
+          availableForSale: true,
+          currentlyNotInStock: true,
+          quantityAvailable: 0,
+          sku: "ISTH-FL-1113-10",
+          price: { amount: "1099.00", currencyCode: "INR" },
+          compareAtPrice: { amount: "1299.00", currencyCode: "INR" },
+          selectedOptions: [{ name: "Size", value: "10ml" }],
+        }] },
+      }],
+      pageInfo: { hasNextPage: false, endCursor: null },
+    } } }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const products = await fetchShopifyCommerceProducts();
+      expect(products?.[0].media).toEqual([{ id: "gid://shopify/ProductImage/1", kind: "image", url: "https://cdn.shopify.com/first-love-detail.jpg", fit: "contain", alt: "Bottle detail" }]);
+      expect(products?.[0].commerce.variants[0]).toMatchObject({ price: "1099.00", compareAtPrice: "1299.00", availableForSale: true, currentlyNotInStock: true, quantityAvailable: 0 });
+      const request = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined;
+      const body = JSON.parse(String(request?.body));
+      expect(body.query).toContain("images(first: 20)");
+      expect(body.query).toContain("currentlyNotInStock");
+      expect(body.query).toContain("quantityAvailable");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("normalizes Shopify's lines.nodes connection to the array expected by cart UI", () => {
     const line = {
       id: "gid://shopify/CartLine/1",
@@ -48,6 +86,7 @@ describe("Shopify catalog and cart response mapping", () => {
         handle,
         description: `Shopify description for ${product.name}`,
         image: `https://cdn.shopify.com/products/${index}.jpg`,
+        media: [{ id: `gid://shopify/ProductImage/${index + 1}`, kind: "image" as const, url: `https://cdn.shopify.com/products/${index}-detail.jpg`, alt: product.name }],
         commerce: { id: `gid://shopify/Product/${index + 1}`, handle, variants: [] },
       };
     });
@@ -55,6 +94,7 @@ describe("Shopify catalog and cart response mapping", () => {
     expect(merged).toHaveLength(10);
     expect(merged.every((product) => product.commerce)).toBe(true);
     expect(merged.every((product) => product.image?.startsWith("https://cdn.shopify.com/"))).toBe(true);
+    expect(merged.every((product) => product.media?.some((item) => item.url.includes("-detail.jpg")))).toBe(true);
     expect(merged.find((product) => product.id === "eclat-courinne")?.description).toBe("Shopify description for First Love");
     expect(merged.find((product) => product.id === "sacree-marine")?.name).toBe("The Oceans");
   });

@@ -91,7 +91,7 @@ export default function ProductDetail() {
                 {variants.map((variant) => <button key={variant.id} type="button" className={variant.id === selectedVariant?.id ? "is-selected" : ""} disabled={!variant.availableForSale} onClick={() => setSelectedVariantId(variant.id)}>{variant.size}<span>{variant.availableForSale ? formatPrice(variant.price, variant.currencyCode) : "Sold out"}</span></button>)}
               </div>
               <div className="product-commerce-actions"><label>Quantity <select value={quantity} onChange={(event) => setQuantity(Math.max(1, Number(event.target.value)))} aria-label="Quantity">{[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}</option>)}</select></label><button className="cherry-button" type="button" onClick={handleAddToCart} disabled={adding || cartBusy || !selectedVariant?.availableForSale}>{adding ? <LoaderCircle size={16} className="spin" /> : <ShoppingBag size={16} />} Add to bag</button><button className="product-buy-now" type="button" onClick={handleBuyNow} disabled={cartBusy || !selectedVariant?.availableForSale}>Buy now</button></div>
-              <p className="product-availability">{selectedVariant?.availableForSale ? "Available to order" : "Currently unavailable"}</p>
+              <p className="product-availability">{selectedVariant?.availableForSale ? selectedVariant.currentlyNotInStock ? "Available to order · backorder" : "Available to order" : "Currently unavailable"}</p>
             </div>}
             <div className="product-detail-notes">
               <h2>Listed fragrance notes</h2>
