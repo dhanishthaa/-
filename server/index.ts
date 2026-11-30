@@ -21,6 +21,24 @@ async function startServer() {
     next();
   });
 
+  // Keep the server fallback consistent with the Cloudflare Pages _redirects file.
+  // Query strings are preserved so old inbound links do not lose campaign/order context.
+  const legacyProductRedirects: Record<string, string> = {
+    "/products/eclat-courinne/": "/products/first-love/",
+    "/products/lesprit-epice/": "/products/cashmere-oud/",
+    "/products/17k-pirate/": "/products/orion/",
+    "/products/sacree-marine/": "/products/the-ocean/",
+    "/products/nuit-de-velours/": "/products/velvet-night/",
+    "/products/enigme-imperial/": "/products/imperial/",
+    "/products/reve-oud/": "/products/northern-star/",
+  };
+  app.use((req, res, next) => {
+    const target = legacyProductRedirects[req.path];
+    if (!target) return next();
+    const query = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
+    return res.redirect(301, `${target}${query}`);
+  });
+
   // Serve static files from dist/public in production
   const staticPath =
     process.env.NODE_ENV === "production"

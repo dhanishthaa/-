@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { defaultProducts, getProductRouteSlug } from "../data/products";
-import { getProductPagePath, PRODUCT_ROUTE_ALIASES, renderStaticProductRedirect } from "../seo/site";
+import { getProductPagePath } from "../seo/site";
 
 const readProjectFile = (path: string) => readFileSync(path, "utf8");
 
@@ -30,20 +30,17 @@ describe("indexable product pages", () => {
     expect(defaultProducts.map(getProductPagePath)).toEqual(currentProductSlugs.map((slug) => `/products/${slug}/`));
   });
 
-  it("forwards old catalog IDs to current canonical names", () => {
-    expect(PRODUCT_ROUTE_ALIASES.map(({ aliasSlug, canonicalPath }) => [aliasSlug, canonicalPath])).toEqual([
-      ["eclat-courinne", "/products/first-love/"],
-      ["lesprit-epice", "/products/cashmere-oud/"],
-      ["17k-pirate", "/products/orion/"],
-      ["sacree-marine", "/products/the-ocean/"],
-      ["nuit-de-velours", "/products/velvet-night/"],
-      ["enigme-imperial", "/products/imperial/"],
-      ["reve-oud", "/products/northern-star/"],
-    ]);
-    const legacyHtml = renderStaticProductRedirect("/products/first-love/", "First Love");
-    expect(legacyHtml).toContain('<meta name="robots" content="noindex, follow" />');
-    expect(legacyHtml).toContain('<link rel="canonical" href="https://isth.in/products/first-love/" />');
-    expect(legacyHtml).toContain('url=/products/first-love/');
+  it("publishes direct permanent redirects for every legacy product URL", () => {
+    const redirects = readProjectFile("client/public/_redirects");
+    expect(redirects).toContain("/products/eclat-courinne/ /products/first-love/ 301");
+    expect(redirects).toContain("/products/lesprit-epice/ /products/cashmere-oud/ 301");
+    expect(redirects).toContain("/products/17k-pirate/ /products/orion/ 301");
+    expect(redirects).toContain("/products/sacree-marine/ /products/the-ocean/ 301");
+    expect(redirects).toContain("/products/nuit-de-velours/ /products/velvet-night/ 301");
+    expect(redirects).toContain("/products/enigme-imperial/ /products/imperial/ 301");
+    expect(redirects).toContain("/products/reve-oud/ /products/northern-star/ 301");
+    expect(readProjectFile("vite.config.ts")).not.toContain("PRODUCT_ROUTE_ALIASES.forEach");
+    expect(readProjectFile("server/index.ts")).toContain("res.redirect(301");
   });
 
   it("shows published catalog descriptions and notes and retains WhatsApp ordering without invented offers", () => {
@@ -62,7 +59,7 @@ describe("indexable product pages", () => {
     expect(vite).toContain("closeBundle()");
     expect(vite).toContain("products/${page.productSlug}/index.html");
     expect(vite).toContain("guides/choosing-a-fragrance/index.html");
-    expect(vite).toContain("PRODUCT_ROUTE_ALIASES.forEach");
+    expect(vite).not.toContain("PRODUCT_ROUTE_ALIASES.forEach");
     expect(gallery).toContain('role="img" aria-label={`${product.name} bottle illustration; no product photograph is available`}');
     expect(gallery).toContain("onError={() => setFailedImageUrl(current.url)}");
   });
