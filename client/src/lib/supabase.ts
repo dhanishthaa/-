@@ -34,8 +34,8 @@ export const DEFAULT_ATELIER: AtelierMedia[] = [
   {
     id: "between-familiar-unknown",
     kind: "image",
-    largeUrl: "/assets/isth-editorial-about.webp",
-    smallUrl: "/assets/isth-editorial-about.webp",
+    largeUrl: "/assets/isth-supplied-lily-blur.jpg",
+    smallUrl: "/assets/isth-supplied-lily-blur.jpg",
     description: "<strong>Between the familiar<br>&amp; the unknown.</strong><br><br>isth is a lifestyle fragrance house built around the tension between what you recognise and what you cannot quite name. Familiar ingredients, given room to become something else.",
   },
   {

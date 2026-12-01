@@ -216,8 +216,8 @@ export default function Home() {
 
       <section className="imperial-editorial" aria-labelledby="imperial-editorial-title">
         <div className="imperial-editorial-media">
-          <div className="imperial-editorial-photo imperial-editorial-photo--bottles"><img src="/assets/isth-branded-cylindrical-bottle-still-life.webp" alt="isth Imperial perfume bottles among botanicals" loading="lazy" /></div>
-          <div className="imperial-editorial-photo imperial-editorial-photo--portrait"><img src="/assets/isth-editorial-about.webp" alt="Warm editorial portrait for the Imperial fragrance story" loading="lazy" /></div>
+          <div className="imperial-editorial-photo imperial-editorial-photo--bottles"><img src="/assets/isth-imperial-botanical-still-life.jpg" alt="Dark amber perfume bottle surrounded by herbs and lavender on an ivory stone slab" loading="lazy" /></div>
+          <div className="imperial-editorial-photo imperial-editorial-photo--portrait"><img src="/assets/isth-floral-blush-atmosphere_7def68ba.png" alt="Muted botanical atmosphere for the Imperial fragrance story" loading="lazy" /></div>
           <div className="imperial-editorial-photo imperial-editorial-photo--linen"><img src="/assets/isth-ingredients-editorial_4fe9c8a1.png" alt="Perfume ingredients arranged on linen" loading="lazy" /></div>
         </div>
         <div className="imperial-editorial-copy">
@@ -235,12 +235,12 @@ export default function Home() {
         <p className="memory-editorial-note">Essays on the invisible,<br />written from the world of ISTH</p>
         <div className="memory-editorial-cards">
           <article className="memory-editorial-card">
-            <div className="memory-editorial-frame memory-editorial-frame--square"><img src="/assets/isth-hero-golden-editorial.png" alt="Golden perfume bottle resting on soft fabric" loading="lazy" /></div>
+            <div className="memory-editorial-frame memory-editorial-frame--square"><img src="/assets/isth-supplied-flower-blur.jpg" alt="Soft-focus pale flower in warm natural light" loading="lazy" /></div>
             <p className="memory-editorial-kicker">FIELD NOTES • MEMORY</p>
             <h3>Why we remember in fragrance</h3>
           </article>
           <article className="memory-editorial-card">
-            <div className="memory-editorial-frame memory-editorial-frame--portrait"><img src="/assets/isth-editorial-about.webp" alt="Portrait of a woman experiencing a signature scent" loading="lazy" /></div>
+            <div className="memory-editorial-frame memory-editorial-frame--portrait"><img src="/assets/isth-landing-flower-search_58a38a07.jpg" alt="Layered botanical shadows for a signature scent essay" loading="lazy" /></div>
             <p className="memory-editorial-kicker">RITUALS • SIGNATURE</p>
             <h3>The intimacy of a signature scent</h3>
           </article>

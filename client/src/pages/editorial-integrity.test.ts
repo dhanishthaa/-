@@ -110,7 +110,7 @@ describe("isth editorial page integrity", () => {
     expect(home).not.toContain('className="story-section editorial-motion-panel"');
     expect(home).not.toContain("story-note-grid");
     expect(home).toContain("<Atelier />");
-    expect(media).toContain("/assets/isth-editorial-about.webp");
+    expect(media).toContain("/assets/isth-supplied-lily-blur.jpg");
     expect(media).toContain("Between the familiar");
     expect(atelier).toContain("fetchPublicAtelier()");
     expect(atelier).toContain("ATELIER_AUTOPLAY_INTERVAL_MS = 5000");
@@ -128,6 +128,21 @@ describe("isth editorial page integrity", () => {
     expect(styles).not.toContain(".AtelierSlideNavigation");
     expect(admin).toContain("Photo caption");
     expect(admin).toContain("RichTextField value={item.description}");
+  });
+
+  it("uses unique editorial assets for the two repaired image frames", () => {
+    const home = readProjectFile("client/src/pages/Home.tsx");
+    const styles = readProjectFile("client/src/index.css");
+    const media = readProjectFile("client/src/lib/supabase.ts");
+
+    expect(home).toContain("/assets/isth-imperial-botanical-still-life.jpg");
+    expect(styles).toContain("/assets/isth-editorial-collection-still-life.jpg");
+    expect(home).not.toContain("isth-branded-cylindrical-bottle-still-life.webp");
+    expect(styles).not.toContain("isth-branded-cylindrical-bottle-still-life.webp");
+    expect(media).toContain("/assets/isth-supplied-lily-blur.jpg");
+    expect(home).toContain("/assets/isth-floral-blush-atmosphere_7def68ba.png");
+    expect(home).toContain("/assets/isth-supplied-flower-blur.jpg");
+    expect(home).toContain("/assets/isth-landing-flower-search_58a38a07.jpg");
   });
 
   it("recovers once from a stale cached dynamic-import chunk", () => {

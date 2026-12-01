@@ -26,3 +26,10 @@ Quiet editorial product storytelling: warm muted olive-beige, charcoal ink, Ital
 
 ## Brand essence
 isth is a quiet, intimate fragrance house for people who prefer a personal signature over a loud announcement: tactile, poetic, considered.
+
+
+## Image audit and replacement pass
+- The broken `/assets/isth-branded-cylindrical-bottle-still-life.webp` reference was used by both the collection banner and Imperial bottles frame; it was replaced with two distinct opaque editorial photographs generated specifically for those aspect ratios.
+- `/assets/isth-editorial-collection-still-life.jpg` is the wide collection banner visual: warm linen, muted olive ribbon, glass vessels, dried botanicals and restrained cherry accent with left-side breathing room.
+- `/assets/isth-imperial-botanical-still-life.jpg` is the tighter Imperial visual: one dark amber bottle on ivory stone with herbs, lavender, bay leaves and oxblood silk.
+- Repeated visible Home/Atelier editorial placements were remapped to existing distinct botanical assets, and the About feature keeps one image layer instead of stacking the same photo twice.

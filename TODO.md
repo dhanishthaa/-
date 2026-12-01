@@ -19,3 +19,5 @@
 - [x] Preserve the supplied responsive composition and native smooth-scroll behavior: both scrolling and “Explore the collection” reach `#home`; keep `/home` and all unrelated storefront routes intact.
 - [x] Add the supplied background as a project-local asset and keep root route metadata synchronized with the existing route manifest.
 - [x] Incorporate the updated ZIP's readiness/compositing changes: preload its display fonts; wait for the hero image to decode and document fonts to settle before starting the one-time signature timeline; start the timeline on image-load failure rather than leaving the introduction hidden; apply alpha mask rendering and the updated cover/transform image treatment.
+
+- [x] Audit the full public route image map, replace the two broken empty frames with two brand-new non-duplicate ISTH editorial visuals, remap repeated Home/Atelier placements to distinct assets, and add integrity coverage for the repaired image paths.
