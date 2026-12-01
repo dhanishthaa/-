@@ -1993,8 +1993,8 @@ html body * { font-style:normal !important; }
 
 .cart-trigger { position:relative; display:inline-grid; place-items:center; width:38px; height:38px; padding:0; border:0; color:inherit; background:transparent; cursor:pointer; }
 .cart-count { position:absolute; top:1px; right:0; display:grid; place-items:center; min-width:15px; height:15px; padding:0 3px; border-radius:999px; color:var(--ivory); background:var(--cherry); font-size:8px; line-height:1; }
-.cart-drawer-layer { position:fixed; inset:0; z-index:80; display:flex; width:100vw; height:100dvh; justify-content:flex-end; background:rgba(17,17,17,.32); }
-.cart-drawer { display:flex; flex:0 1 min(440px,100vw); flex-direction:column; width:min(440px,100vw); height:100dvh; max-height:100dvh; min-height:0; overflow:hidden; padding:clamp(24px,4vw,44px); color:var(--ink); background:var(--ivory); box-shadow:-18px 0 50px rgba(17,17,17,.18); }
+.cart-drawer-layer { position:fixed; inset:0; z-index:80; display:flex; width:100vw; height:100vh; height:100dvh; min-height:100vh; min-height:100dvh; justify-content:flex-end; background:rgba(17,17,17,.32); }
+.cart-drawer { display:flex; flex:0 1 min(440px,100vw); flex-direction:column; width:min(440px,100vw); height:100vh; height:100dvh; max-height:100vh; max-height:100dvh; min-height:0; overflow:hidden; padding:clamp(24px,4vw,44px); color:var(--ink); background:var(--ivory); box-shadow:-18px 0 50px rgba(17,17,17,.18); }
 .cart-drawer-header { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; padding-bottom:24px; border-bottom:1px solid var(--line); }
 .cart-drawer-header h2 { margin:4px 0 0; font-family:var(--display); font-size:clamp(28px,4vw,42px); font-weight:400; }
 .cart-close { display:grid; place-items:center; width:36px; height:36px; border:1px solid var(--line); color:inherit; background:transparent; cursor:pointer; }
