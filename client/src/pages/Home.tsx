@@ -196,10 +196,10 @@ export default function Home() {
           <Link className="after-hero-story-link" href="/about" aria-label="Read our story">READ OUR STORY <ArrowRight size={18} strokeWidth={1.2} aria-hidden="true" /></Link>
         </div>
         <figure className="after-hero-story-figure after-hero-story-figure--left">
-          <div className="after-hero-story-frame after-hero-story-frame--left"><img src="/assets/isth-private-language.webp" alt="Amber perfume bottle resting on soft fabric." loading="lazy" /></div>
+          <div className="after-hero-story-frame after-hero-story-frame--left"><img src="/assets/isth-after-hero-silk-study.jpg" alt="Amber perfume bottle resting on ivory silk beside a blush flower." loading="lazy" /></div>
         </figure>
         <figure className="after-hero-story-figure after-hero-story-figure--right">
-          <div className="after-hero-story-frame after-hero-story-frame--right"><img src="/assets/isth-editorial-about.webp" alt="A hand beside a perfume bottle on soft cream linen with botanicals." loading="lazy" /></div>
+          <div className="after-hero-story-frame after-hero-story-frame--right"><img src="/assets/isth-after-hero-botanical-study.jpg" alt="Blush flower and amber resin arranged on warm ivory linen." loading="lazy" /></div>
         </figure>
       </section>
 

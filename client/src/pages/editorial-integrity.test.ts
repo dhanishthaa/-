@@ -32,8 +32,8 @@ describe("isth editorial page integrity", () => {
     expect(home).not.toContain('src="/assets/isth-after-hero-story.png"');
     expect(home).toContain('className="after-hero-reference"');
     expect(home).toContain('id="house-story-title">Made for<br />the<br />stories on skin.</h2>');
-    expect(home).toContain('/assets/isth-private-language.webp');
-    expect(home).toContain('/assets/isth-editorial-about.webp" alt="A hand beside a perfume bottle');
+    expect(home).toContain('/assets/isth-after-hero-silk-study.jpg');
+    expect(home).toContain('/assets/isth-after-hero-botanical-study.jpg');
     expect(styles).toContain('.after-hero-reference { position:relative; display:grid;');
     expect(styles).toContain('background:#afa17d;');
     expect(styles).toContain('.after-hero-story-frame { width:100%; overflow:hidden; border:0 !important;');
@@ -80,8 +80,8 @@ describe("isth editorial page integrity", () => {
     expect(section).not.toContain("PERFUME AS A PRIVATE LANGUAGE");
     expect(section).not.toContain("CRAFTED TO LINGER · DESIGNED TO BE REMEMBERED");
     expect(section).toContain('id="house-story-title"');
-    expect(section).toContain('/assets/isth-private-language.webp');
-    expect(section).toContain('/assets/isth-editorial-about.webp');
+    expect(section).toContain('/assets/isth-after-hero-silk-study.jpg');
+    expect(section).toContain('/assets/isth-after-hero-botanical-study.jpg');
   });
 
   it("places the alter-ego line beneath THE COLLECTION and fits it to the available width", () => {
