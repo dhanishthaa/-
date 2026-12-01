@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "wouter";
 import { ArrowUpRight, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useShopify } from "@/contexts/ShopifyContext";
@@ -21,7 +22,7 @@ export default function CartDrawer() {
   const count = cart?.totalQuantity ?? 0;
   return <>
     <button className="cart-trigger" type="button" onClick={() => setOpen(true)} aria-label={`Open shopping bag${count ? `, ${count} items` : ""}`}><ShoppingBag size={17} /><span className="cart-count">{count}</span></button>
-    {open && <div className="cart-drawer-layer" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
+    {open && typeof document !== "undefined" && document.body && createPortal(<div className="cart-drawer-layer" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
       <aside className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
         <div className="cart-drawer-header"><div><p className="eyebrow">YOUR BAG</p><h2 id="cart-drawer-title">Selected pieces</h2></div><button type="button" className="cart-close" onClick={() => setOpen(false)} aria-label="Close shopping bag"><X size={18} /></button></div>
         {error && <p className="cart-error" role="alert">{error}</p>}
@@ -33,6 +34,6 @@ export default function CartDrawer() {
           <div className="cart-drawer-footer"><div className="cart-subtotal"><span>Subtotal</span><strong>{money(cart.cost.subtotalAmount.amount, cart.cost.subtotalAmount.currencyCode)}</strong></div><p>Taxes, shipping, and payment options are calculated securely at Shopify checkout.</p><button type="button" className="cherry-button cart-checkout" onClick={checkout} disabled={cartBusy}><span>Proceed to checkout</span><ArrowUpRight size={16} aria-hidden="true" /></button><Link className="text-link cart-view-link" href="/cart/" onClick={() => setOpen(false)}>View full cart</Link><button type="button" className="text-link" onClick={() => setOpen(false)}>Continue shopping</button></div>
         </>}
       </aside>
-    </div>}
+    </div>, document.body)}
   </>;
 }
