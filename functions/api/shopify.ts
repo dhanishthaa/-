@@ -203,7 +203,7 @@ export async function onRequest({ request, env }: RequestContext): Promise<Respo
     stage = "upstream_fetch";
     const endpoint = `https://${storeDomain}/api/${apiVersion}/graphql.json`;
     const startedAt = Date.now();
-    log("log", "upstream_request_started", { storeDomain, apiVersion });
+    log("log", "upstream_request_started", { endpoint, storeDomain, apiVersion });
     let upstream: Response;
     let responseBody: string;
     const timeoutController = new AbortController();

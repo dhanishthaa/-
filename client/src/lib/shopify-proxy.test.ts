@@ -56,6 +56,9 @@ describe("Shopify Pages Function proxy", () => {
     expect(headers.has("X-Shopify-Access-Token")).toBe(false);
     expect(init.redirect).toBe("manual");
     expect(init.cache).toBe("no-store");
+    const diagnosticLogs = JSON.stringify(vi.mocked(console.log).mock.calls);
+    expect(diagnosticLogs).toContain("https://08iag9-ay.myshopify.com/api/2026-10/graphql.json");
+    expect(diagnosticLogs).not.toContain("public-storefront-token-test-value");
   });
 
   it("rejects cross-origin requests without contacting Shopify", async () => {
