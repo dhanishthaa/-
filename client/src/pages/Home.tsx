@@ -216,7 +216,7 @@ export default function Home() {
 
       <section className="imperial-editorial" aria-labelledby="imperial-editorial-title">
         <div className="imperial-editorial-media">
-          <div className="imperial-editorial-photo imperial-editorial-photo--bottles"><img src="/assets/isth-branded-cylindrical-bottle-still-life.webp" alt="isth Imperial perfume bottles among botanicals" loading="lazy" /></div>
+          <div className="imperial-editorial-photo imperial-editorial-photo--bottles"><img src="/assets/isth-imperial-bottles-editorial.jpg" alt="Amber Imperial perfume bottles among moss, botanicals and petals." loading="lazy" /></div>
           <div className="imperial-editorial-photo imperial-editorial-photo--portrait"><img src="/assets/isth-editorial-about.webp" alt="Warm editorial portrait for the Imperial fragrance story" loading="lazy" /></div>
           <div className="imperial-editorial-photo imperial-editorial-photo--linen"><img src="/assets/isth-ingredients-editorial_4fe9c8a1.png" alt="Perfume ingredients arranged on linen" loading="lazy" /></div>
         </div>
