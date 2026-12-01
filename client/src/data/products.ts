@@ -75,6 +75,7 @@ const LOCAL_PRODUCT_IMAGE_FALLBACKS: Record<string, string> = {
   "reve-oud": "/assets/northernstar.png",
   "northern-star": "/assets/northernstar.png",
   "fiery-soul": "/assets/fierysoul.png",
+  "sweet-seduction": "/assets/sweetseduction.png",
 };
 
 export function slugifyProductName(name: string) {
@@ -89,7 +90,7 @@ export function getProductImageFallback(product: Pick<Product, "id" | "image"> &
   // The published Sweet Seduction asset URL currently returns 404. Do not emit
   // a broken photo URL or substitute another fragrance's image.
   if (product.id === "sweet-seduction" && product.image === "/assets/sweetseduction.png") {
-    return product.media?.find((item) => item.kind === "image")?.url;
+    return product.media?.find((item) => item.kind === "image")?.url ?? LOCAL_PRODUCT_IMAGE_FALLBACKS["sweet-seduction"];
   }
   if (product.image && !product.image.startsWith("/manus-storage/")) return product.image;
   const galleryImage = product.media?.find((item) => item.kind === "image")?.url;
