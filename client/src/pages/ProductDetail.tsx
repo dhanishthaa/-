@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, LoaderCircle, MessageCircle, ShoppingBag } from "lucide-react";
+import { ArrowLeft, LoaderCircle, MessageCircle, ShoppingBag, Sparkles } from "lucide-react";
 import { Link, useRoute } from "wouter";
 import ProductGallery from "@/components/ProductGallery";
 import { DEFAULT_WHATSAPP_NUMBER, getProductWhatsAppUrl, INSTAGRAM_URL, readLogoUrl } from "@/data/brand";
@@ -90,7 +90,7 @@ export default function ProductDetail() {
               <div className="product-commerce-options" role="group" aria-label="Choose size">
                 {variants.map((variant) => <button key={variant.id} type="button" className={variant.id === selectedVariant?.id ? "is-selected" : ""} disabled={!variant.availableForSale} onClick={() => setSelectedVariantId(variant.id)}>{variant.size}<span>{variant.availableForSale ? formatPrice(variant.price, variant.currencyCode) : "Sold out"}</span></button>)}
               </div>
-              <div className="product-commerce-actions"><label>Quantity <select value={quantity} onChange={(event) => setQuantity(Math.max(1, Number(event.target.value)))} aria-label="Quantity">{[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}</option>)}</select></label><button className="cherry-button" type="button" onClick={handleAddToCart} disabled={adding || cartBusy || !selectedVariant?.availableForSale}>{adding ? <LoaderCircle size={16} className="spin" /> : <ShoppingBag size={16} />} Add to bag</button><button className="product-buy-now" type="button" onClick={handleBuyNow} disabled={cartBusy || !selectedVariant?.availableForSale}>Buy now</button></div>
+              <div className="product-commerce-actions"><label>Quantity <select value={quantity} onChange={(event) => setQuantity(Math.max(1, Number(event.target.value)))} aria-label="Quantity">{[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}</option>)}</select></label><button className="cherry-button product-add-to-bag" type="button" onClick={handleAddToCart} disabled={adding || cartBusy || !selectedVariant?.availableForSale}>{adding ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <span className="commerce-cta-icon" aria-hidden="true"><ShoppingBag className="commerce-cta-bag" size={17} /><Sparkles className="commerce-cta-sparkles" size={10} /></span>} <span>{adding ? "Adding to bag" : "Add to bag"}</span></button><button className="product-buy-now" type="button" onClick={handleBuyNow} disabled={cartBusy || !selectedVariant?.availableForSale}>Buy now</button></div>
               <p className="product-availability">{selectedVariant?.availableForSale ? selectedVariant.currentlyNotInStock ? "Available to order · backorder" : "Available to order" : "Currently unavailable"}</p>
             </div>}
             <div className="product-detail-notes">

@@ -1,4 +1,4 @@
-import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Link } from "wouter";
 import CartDrawer from "@/components/CartDrawer";
 import { readLogoUrl } from "@/data/brand";
@@ -24,7 +24,7 @@ export default function CartPage() {
             </div><strong className="cart-page-line-total">{money(line.cost.totalAmount.amount, line.cost.totalAmount.currencyCode)}</strong>
           </article>)}
         </section>
-        <aside className="cart-page-summary"><h2>Order summary</h2><div><span>Subtotal</span><strong>{money(cart.cost.subtotalAmount.amount, cart.cost.subtotalAmount.currencyCode)}</strong></div><p>Taxes, shipping and payment options are calculated securely at Shopify checkout.</p>{error && <p className="cart-error" role="alert">{error}</p>}<button type="button" className="cherry-button cart-checkout" onClick={checkout} disabled={cartBusy}>Proceed to checkout</button></aside>
+        <aside className="cart-page-summary"><h2>Order summary</h2><div><span>Subtotal</span><strong>{money(cart.cost.subtotalAmount.amount, cart.cost.subtotalAmount.currencyCode)}</strong></div><p>Taxes, shipping and payment options are calculated securely at Shopify checkout.</p>{error && <p className="cart-error" role="alert">{error}</p>}<button type="button" className="cherry-button cart-checkout" onClick={checkout} disabled={cartBusy}><span>Proceed to checkout</span><ArrowUpRight size={16} aria-hidden="true" /></button></aside>
       </div>}
     </main>
     <footer className="site-footer about-footer"><div className="footer-bottom"><span>© 2026 isth Fragrance House</span><span>Gujarat, India / Mon–Sat, 10am–7pm IST</span></div></footer>

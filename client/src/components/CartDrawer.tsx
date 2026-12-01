@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { ArrowUpRight, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useShopify } from "@/contexts/ShopifyContext";
 
 function money(amount: string, currencyCode: string) {
@@ -30,7 +30,7 @@ export default function CartDrawer() {
             {line.merchandise.product.featuredImage?.url ? <img className="cart-line-image" src={line.merchandise.product.featuredImage.url} alt={line.merchandise.product.featuredImage.altText || line.merchandise.product.title} /> : <div className="cart-line-image cart-line-image--empty" aria-hidden="true" />}
             <div className="cart-line-copy"><p>{line.merchandise.product.title}</p><small>{line.merchandise.title} · {money(line.cost.amountPerQuantity.amount, line.cost.amountPerQuantity.currencyCode)}</small><strong>{money(line.cost.totalAmount.amount, line.cost.totalAmount.currencyCode)}</strong><div className="cart-line-actions"><button type="button" onClick={() => updateLine(line.id, line.quantity - 1)} disabled={cartBusy} aria-label={`Decrease ${line.merchandise.product.title}`}><Minus size={13} /></button><span>{line.quantity}</span><button type="button" onClick={() => updateLine(line.id, line.quantity + 1)} disabled={cartBusy} aria-label={`Increase ${line.merchandise.product.title}`}><Plus size={13} /></button><button type="button" onClick={() => removeLine(line.id)} disabled={cartBusy} aria-label={`Remove ${line.merchandise.product.title}`}><Trash2 size={13} /></button></div></div>
           </div>)}</div>
-          <div className="cart-drawer-footer"><div className="cart-subtotal"><span>Subtotal</span><strong>{money(cart.cost.subtotalAmount.amount, cart.cost.subtotalAmount.currencyCode)}</strong></div><p>Taxes, shipping, and payment options are calculated securely at Shopify checkout.</p><button type="button" className="cherry-button cart-checkout" onClick={checkout} disabled={cartBusy}>Proceed to checkout</button><Link className="text-link cart-view-link" href="/cart/" onClick={() => setOpen(false)}>View full cart</Link><button type="button" className="text-link" onClick={() => setOpen(false)}>Continue shopping</button></div>
+          <div className="cart-drawer-footer"><div className="cart-subtotal"><span>Subtotal</span><strong>{money(cart.cost.subtotalAmount.amount, cart.cost.subtotalAmount.currencyCode)}</strong></div><p>Taxes, shipping, and payment options are calculated securely at Shopify checkout.</p><button type="button" className="cherry-button cart-checkout" onClick={checkout} disabled={cartBusy}><span>Proceed to checkout</span><ArrowUpRight size={16} aria-hidden="true" /></button><Link className="text-link cart-view-link" href="/cart/" onClick={() => setOpen(false)}>View full cart</Link><button type="button" className="text-link" onClick={() => setOpen(false)}>Continue shopping</button></div>
         </>}
       </aside>
     </div>}
