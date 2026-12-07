@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { defaultProducts, getProductRouteSlug } from "@/data/products";
 import { fetchShopifyCommerceProducts, isShopifyConfigured, mergeShopifyProducts, normalizeShopifyCart, SHOPIFY_API_PROXY_PATH, shopifyConfigurationError } from "./shopify";
@@ -7,6 +8,13 @@ describe("Shopify browser transport", () => {
     expect(SHOPIFY_API_PROXY_PATH).toBe("/api/shopify");
     expect(isShopifyConfigured).toBe(true);
     expect(shopifyConfigurationError).toBeNull();
+  });
+
+  it("keeps the cart ID in the current tab session instead of restoring it after a window closes", () => {
+    const source = readFileSync("client/src/lib/shopify.ts", "utf8");
+    expect(source).toContain("window.sessionStorage.getItem(CART_STORAGE_KEY)");
+    expect(source).toContain("window.sessionStorage.setItem(CART_STORAGE_KEY, id)");
+    expect(source).not.toContain("window.localStorage.getItem(CART_STORAGE_KEY)");
   });
 });
 

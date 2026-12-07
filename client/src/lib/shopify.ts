@@ -5,6 +5,7 @@ export const SHOPIFY_API_PROXY_PATH = "/api/shopify";
 export const shopifyConfigurationError: string | null = null;
 export const isShopifyConfigured = true;
 const CART_STORAGE_KEY = "isth-shopify-cart-id";
+const LEGACY_CART_STORAGE_KEY = CART_STORAGE_KEY;
 
 type GraphQlResponse<T> = { data?: T; errors?: Array<{ message?: string }> };
 type StorefrontProduct = {
@@ -105,15 +106,22 @@ const CART_FRAGMENT = `#graphql
 `;
 
 function readCartId() {
-  try { return window.localStorage.getItem(CART_STORAGE_KEY); } catch { return null; }
+  try { return window.sessionStorage.getItem(CART_STORAGE_KEY); } catch { return null; }
 }
 
 function writeCartId(id: string | null) {
   try {
-    if (id) window.localStorage.setItem(CART_STORAGE_KEY, id);
-    else window.localStorage.removeItem(CART_STORAGE_KEY);
+    if (id) window.sessionStorage.setItem(CART_STORAGE_KEY, id);
+    else window.sessionStorage.removeItem(CART_STORAGE_KEY);
   } catch { /* Storage can be disabled; checkout still works for the current view. */ }
 }
+
+function clearLegacyPersistentCart() {
+  if (typeof window === "undefined") return;
+  try { window.localStorage.removeItem(LEGACY_CART_STORAGE_KEY); } catch { /* Storage can be disabled. */ }
+}
+
+clearLegacyPersistentCart();
 
 async function storefrontRequest<T>(query: string, variables?: Record<string, unknown>) {
   if (!isShopifyConfigured) throw new Error(shopifyConfigurationError ?? "Shopify Storefront API is not configured.");

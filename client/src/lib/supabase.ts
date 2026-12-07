@@ -83,14 +83,15 @@ export function isValidSupabaseConfig(candidateUrl: unknown, candidateAnonKey: u
 
 export const isSupabaseConfigured = isValidSupabaseConfig(url, anonKey);
 
-// Admin credentials and refresh tokens are intentionally kept in memory only.
+// Admin credentials and refresh tokens are intentionally scoped to the current
+// browser tab. sessionStorage survives route refreshes but is cleared when the
+// tab/window session ends, so reopening the site requires signing in again.
 // Supabase RLS/RPC remains the real authorization boundary for every mutation.
 export const supabase = isSupabaseConfigured
   ? createClient(url!, anonKey!, {
       auth: {
-        // Keep the authenticated admin session for the current browser tab. A
-        // memory-only session is lost during a route refresh and makes every
-        // subsequent RPC look like an expired secure session.
+        // Keep the authenticated admin session for the current browser tab;
+        // sessionStorage is cleared when the tab/window session ends.
         persistSession: true,
         storage: window.sessionStorage,
         storageKey: "isth-admin-auth",

@@ -78,6 +78,8 @@ describe("private Admin route", () => {
     expect(admin).not.toContain("readLocalProducts");
     expect(admin).not.toContain("Saved locally");
     expect(supabase).toContain('persistSession: true');
+    expect(supabase).toContain('storage: window.sessionStorage');
+    expect(supabase).not.toContain('storage: window.localStorage');
     expect(supabase).toContain('supabase.rpc("admin_upsert_product", payload)');
     expect(supabase).toContain('supabase.rpc("admin_delete_product", { product_id: id })');
     expect(supabase).toContain('supabase.rpc("admin_set_site_setting"');
