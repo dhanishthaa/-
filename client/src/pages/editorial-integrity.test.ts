@@ -160,6 +160,12 @@ describe("isth editorial page integrity", () => {
     expect(styles).toContain("background:transparent");
   });
 
+  it("resets Home scroll only on mount so cart updates preserve the user's position", () => {
+    const home = readProjectFile("client/src/pages/Home.tsx");
+    expect(home).toContain("window.scrollTo(0, 0);\n  }, []);");
+    expect(home).toContain("fetchRemoteProducts().then");
+  });
+
   it("uses the Instagram icon and short label across site footers", () => {
     const pages = [
       readProjectFile("client/src/pages/Home.tsx"),

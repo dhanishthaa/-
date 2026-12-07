@@ -50,6 +50,9 @@ export default function Home() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
     fetchRemoteProducts().then((remote) => { if (remote?.length) setProducts(enrichProducts(remote)); });
     fetchWebsiteContent().then((remote) => { if (remote) setWebsiteContent(remote); });
   }, [enrichProducts]);
