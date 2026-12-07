@@ -81,9 +81,7 @@ export function ShopifyProvider({ children }: { children: ReactNode }) {
     cartBusy,
     enrichProducts: (products) => mergeShopifyProducts(products, commerceProducts),
     addToCart: async (variantId, quantity = 1) => {
-      const nextCart = await runCartOperation(() => addShopifyCartLines(variantId, quantity));
-      window.dispatchEvent(new Event("isth:cart-open"));
-      return nextCart;
+      return runCartOperation(() => addShopifyCartLines(variantId, quantity));
     },
     buyNow: async (variantId, quantity = 1) => {
       const nextCart = await runCartOperation(() => createShopifyCart(variantId, quantity));

@@ -75,8 +75,9 @@ describe("indexable product pages", () => {
     const shopify = readProjectFile("client/src/lib/shopify.ts");
     const vite = readProjectFile("vite.config.ts");
     expect(app).toContain('<Route path="/cart" component={Cart} />');
-    expect(context).toContain('new Event("isth:cart-open")');
-    expect(drawer).toContain('window.addEventListener("isth:cart-open"');
+    expect(context).not.toContain('new Event("isth:cart-open")');
+    expect(drawer).not.toContain('window.addEventListener("isth:cart-open"');
+    expect(drawer).toContain('onClick={() => setOpen(true)}');
     expect(cart).toContain("Proceed to checkout");
     expect(cart).toContain("updateLine(line.id");
     expect(shopify).toContain("featuredImage { url altText }");

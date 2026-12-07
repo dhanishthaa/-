@@ -12,11 +12,9 @@ export default function CartDrawer() {
   const [open, setOpen] = useState(false);
   const { configured, cart, cartBusy, error, updateLine, removeLine, checkout } = useShopify();
   useEffect(() => {
-    const openCart = () => setOpen(true);
-    window.addEventListener("isth:cart-open", openCart);
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
     window.addEventListener("keydown", closeOnEscape);
-    return () => { window.removeEventListener("isth:cart-open", openCart); window.removeEventListener("keydown", closeOnEscape); };
+    return () => { window.removeEventListener("keydown", closeOnEscape); };
   }, []);
   if (!configured) return null;
   const count = cart?.totalQuantity ?? 0;
