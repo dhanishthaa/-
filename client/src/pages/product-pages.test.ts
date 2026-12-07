@@ -78,6 +78,8 @@ describe("indexable product pages", () => {
     expect(context).not.toContain('new Event("isth:cart-open")');
     expect(drawer).not.toContain('window.addEventListener("isth:cart-open"');
     expect(drawer).toContain('onClick={() => setOpen(true)}');
+    expect(context).toContain("const top = window.scrollY");
+    expect(context).toContain("restoreScrollPosition(left, top)");
     expect(cart).toContain("Proceed to checkout");
     expect(cart).toContain("updateLine(line.id");
     expect(shopify).toContain("featuredImage { url altText }");

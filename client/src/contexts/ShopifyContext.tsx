@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { defaultProducts, type Product } from "@/data/products";
 import {
   addShopifyCartLines,
@@ -15,6 +15,19 @@ import {
 } from "@/lib/shopify";
 
 const ShopifyContext = createContext<ShopifyStore | null>(null);
+
+function restoreScrollPosition(left: number, top: number) {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const restore = () => {
+    const root = document.documentElement;
+    const previousBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo({ left, top, behavior: "auto" });
+    root.style.scrollBehavior = previousBehavior;
+  };
+  restore();
+  window.requestAnimationFrame(() => window.requestAnimationFrame(restore));
+}
 
 type ShopifyStore = {
   configured: boolean;
@@ -37,6 +50,7 @@ export function ShopifyProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(isShopifyConfigured);
   const [cartBusy, setCartBusy] = useState(false);
   const [error, setError] = useState<string | null>(shopifyConfigurationError);
+  const enrichProducts = useCallback((products: Product[]) => mergeShopifyProducts(products, commerceProducts), [commerceProducts]);
 
   useEffect(() => {
     if (!isShopifyConfigured) return;
@@ -79,9 +93,15 @@ export function ShopifyProvider({ children }: { children: ReactNode }) {
     commerceProducts,
     cart,
     cartBusy,
-    enrichProducts: (products) => mergeShopifyProducts(products, commerceProducts),
+    enrichProducts,
     addToCart: async (variantId, quantity = 1) => {
-      return runCartOperation(() => addShopifyCartLines(variantId, quantity));
+      const left = window.scrollX;
+      const top = window.scrollY;
+      try {
+        return await runCartOperation(() => addShopifyCartLines(variantId, quantity));
+      } finally {
+        restoreScrollPosition(left, top);
+      }
     },
     buyNow: async (variantId, quantity = 1) => {
       const nextCart = await runCartOperation(() => createShopifyCart(variantId, quantity));
@@ -93,7 +113,7 @@ export function ShopifyProvider({ children }: { children: ReactNode }) {
     },
     removeLine: async (lineId) => { await runCartOperation(() => removeShopifyCartLine(lineId)); },
     checkout: () => { if (cart?.checkoutUrl) window.location.assign(cart.checkoutUrl); },
-  }), [cart, cartBusy, commerceProducts, error, loading]);
+  }), [cart, cartBusy, commerceProducts, enrichProducts, error, loading]);
 
   useEffect(() => {
     if (!isShopifyConfigured && cart) {
