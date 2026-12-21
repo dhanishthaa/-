@@ -4,6 +4,7 @@ import { getProductRouteSlug, slugifyProductName } from "@/data/products";
 export const SHOPIFY_API_PROXY_PATH = "/api/shopify";
 export const shopifyConfigurationError: string | null = null;
 export const isShopifyConfigured = true;
+export const SHOPIFY_PROMOTION_CODE = "ISTH40";
 const CART_STORAGE_KEY = "isth-shopify-cart-id";
 const LEGACY_CART_STORAGE_KEY = CART_STORAGE_KEY;
 
@@ -288,7 +289,7 @@ export async function getStoredShopifyCart() {
 }
 
 export async function createShopifyCart(variantId: string, quantity: number) {
-  const data = await storefrontRequest<{ cartCreate: { cart: ShopifyCartResponse | null; userErrors: Array<{ message: string }> } }>(`${CART_FRAGMENT}\nmutation IsthCartCreate($input: CartInput!) { cartCreate(input: $input) { cart { ...IsthCart } userErrors { message } } }`, { input: { lines: [{ merchandiseId: variantId, quantity }] } });
+  const data = await storefrontRequest<{ cartCreate: { cart: ShopifyCartResponse | null; userErrors: Array<{ message: string }> } }>(`${CART_FRAGMENT}\nmutation IsthCartCreate($input: CartInput!) { cartCreate(input: $input) { cart { ...IsthCart } userErrors { message } } }`, { input: { lines: [{ merchandiseId: variantId, quantity }], discountCodes: [SHOPIFY_PROMOTION_CODE] } });
   const cart = normalizeShopifyCart(data.cartCreate.cart);
   if (data.cartCreate.userErrors.length || !cart) throw new Error(data.cartCreate.userErrors.map((error) => error.message).join("; ") || "Unable to create cart.");
   writeCartId(cart.id);

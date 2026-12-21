@@ -4,7 +4,7 @@ import { Link, useRoute } from "wouter";
 import ProductGallery from "@/components/ProductGallery";
 import { DEFAULT_WHATSAPP_NUMBER, getProductWhatsAppUrl, INSTAGRAM_URL, readLogoUrl } from "@/data/brand";
 import { useAutoHideNavbar } from "@/hooks/useAutoHideNavbar";
-import { defaultProducts, findProductByRouteSlug, getProductRouteSlug, type Product } from "@/data/products";
+import { defaultProducts, findProductByRouteSlug, getFragrancePricing, getProductRouteSlug, type Product } from "@/data/products";
 import { fetchRemoteProducts } from "@/lib/supabase";
 import { getProductFaqs, getProductPagePath } from "@/seo/site";
 import { useShopify } from "@/contexts/ShopifyContext";
@@ -45,6 +45,7 @@ export default function ProductDetail() {
   const whatsappUrl = getProductWhatsAppUrl(product.name);
   const variants = product.commerce?.variants ?? [];
   const selectedVariant = variants.find((variant) => variant.id === selectedVariantId) ?? variants.find((variant) => variant.availableForSale) ?? variants[0];
+  const pricing = getFragrancePricing(product);
   const formatPrice = (amount: string, currencyCode: string) => { try { return new Intl.NumberFormat("en-IN", { style: "currency", currency: currencyCode, maximumFractionDigits: 0 }).format(Number(amount)); } catch { return `${currencyCode} ${amount}`; } };
   const handleAddToCart = async () => {
     if (!selectedVariant?.availableForSale) return toast.error("This size is currently unavailable.");
@@ -86,9 +87,9 @@ export default function ProductDetail() {
             <p className="product-detail-description">{product.description}</p>
             {error && <p className="cart-error" role="alert">Shopify purchasing is unavailable: {error}</p>}
             {configured && variants.length > 0 && <div className="product-commerce-panel" aria-label="Purchase options">
-              <div className="product-commerce-price">{selectedVariant && formatPrice(selectedVariant.price, selectedVariant.currencyCode)}</div>
+              <div className="product-commerce-price">{selectedVariant && pricing ? <><span className="product-commerce-mrp">MRP {formatPrice(String(pricing.mrp), selectedVariant.currencyCode)}</span><strong>{formatPrice(String(pricing.offer), selectedVariant.currencyCode)}</strong><small>{pricing.discountPercent}% OFF · buying price</small></> : selectedVariant && formatPrice(selectedVariant.price, selectedVariant.currencyCode)}</div>
               <div className="product-commerce-options" role="group" aria-label="Choose size">
-                {variants.map((variant) => <button key={variant.id} type="button" className={variant.id === selectedVariant?.id ? "is-selected" : ""} disabled={!variant.availableForSale} onClick={() => setSelectedVariantId(variant.id)}>{variant.size}<span>{variant.availableForSale ? formatPrice(variant.price, variant.currencyCode) : "Sold out"}</span></button>)}
+                {variants.map((variant) => <button key={variant.id} type="button" className={variant.id === selectedVariant?.id ? "is-selected" : ""} disabled={!variant.availableForSale} onClick={() => setSelectedVariantId(variant.id)}>{variant.size}<span>{variant.availableForSale ? formatPrice(String(pricing?.offer ?? variant.price), variant.currencyCode) : "Sold out"}</span></button>)}
               </div>
               <div className="product-commerce-actions"><label>Quantity <select value={quantity} onChange={(event) => setQuantity(Math.max(1, Number(event.target.value)))} aria-label="Quantity">{[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}</option>)}</select></label><button className="cherry-button product-add-to-bag" type="button" onClick={handleAddToCart} disabled={adding || cartBusy || !selectedVariant?.availableForSale}>{adding ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <span className="commerce-cta-icon" aria-hidden="true"><ShoppingBag className="commerce-cta-bag" size={17} /><Sparkles className="commerce-cta-sparkles" size={10} /></span>} <span>{adding ? "Adding to bag" : "Add to bag"}</span></button><button className="product-buy-now" type="button" onClick={handleBuyNow} disabled={cartBusy || !selectedVariant?.availableForSale}>Buy now</button></div>
               <p className="product-availability">{selectedVariant?.availableForSale ? selectedVariant.currentlyNotInStock ? "Available to order · backorder" : "Available to order" : "Currently unavailable"}</p>

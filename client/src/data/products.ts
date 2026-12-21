@@ -18,6 +18,12 @@ export type ProductCommerce = {
   variants: ProductVariant[];
 };
 
+export type FragrancePricing = {
+  mrp: number;
+  offer: number;
+  discountPercent: 40;
+};
+
 export type Product = {
   /** Stable product key retained by the existing remote catalog and CSS. */
   id: string;
@@ -57,6 +63,24 @@ export const PRODUCT_ROUTE_SLUGS_BY_ID: Record<string, string> = {
   "fiery-soul": "fiery-soul",
   "sweet-seduction": "sweet-seduction",
 };
+
+/** Chart prices: MRP is retained as the Shopify catalog price and the offer is applied by Shopify at checkout. */
+export const FRAGRANCE_PRICING: Record<string, FragrancePricing> = {
+  "kawaii-marshmallow": { mrp: 1699, offer: 1019, discountPercent: 40 },
+  "fiery-soul": { mrp: 1799, offer: 1079, discountPercent: 40 },
+  "cashmere-oud": { mrp: 1699, offer: 1019, discountPercent: 40 },
+  "the-ocean": { mrp: 1499, offer: 899, discountPercent: 40 },
+  "velvet-night": { mrp: 1399, offer: 839, discountPercent: 40 },
+  "first-love": { mrp: 1299, offer: 779, discountPercent: 40 },
+  orion: { mrp: 1299, offer: 779, discountPercent: 40 },
+  imperial: { mrp: 1299, offer: 779, discountPercent: 40 },
+  "northern-star": { mrp: 1299, offer: 779, discountPercent: 40 },
+  "sweet-seduction": { mrp: 1299, offer: 779, discountPercent: 40 },
+};
+
+export function getFragrancePricing(product: Pick<Product, "id" | "name">) {
+  return FRAGRANCE_PRICING[product.id] ?? FRAGRANCE_PRICING[slugifyProductName(product.name)];
+}
 
 const LOCAL_PRODUCT_IMAGE_FALLBACKS: Record<string, string> = {
   "eclat-courinne": "/assets/firstlove.png",
