@@ -156,10 +156,8 @@ export function toSecureProductPayload(product: Product): SecureProductPayload |
   const collection = normalizeText(product.collection, PRODUCT_LIMITS.collection);
   const image = product.image ? normalizeText(product.image, PRODUCT_LIMITS.imageUrl) : "";
   const color = normalizeText(product.color, 7);
-  // The original local catalogue used "Edition", while Supabase enforces
-  // the persisted values "10ml tower" and "30ml cosmos". Keep legacy rows
-  // editable instead of sending an invalid value to the RPC.
-  const size = product.size === "10ml tower" ? "10ml tower" : "30ml cosmos";
+  // The storefront now sells only the 30ml cosmos format.
+  const size = "30ml cosmos";
 
   // Older catalogue rows may not have a description. Editing a name should
   // not be blocked by that unrelated legacy field.
@@ -170,7 +168,7 @@ export function toSecureProductPayload(product: Product): SecureProductPayload |
 }
 
 function fromRow(row: Record<string, unknown>): Product {
-  const size = row.size === "10ml tower" ? "10ml tower" : "30ml cosmos";
+  const size = "30ml cosmos";
   return normalizeProductMedia({ id: String(row.id), name: String(row.name ?? ""), notes: String(row.notes ?? ""), description: String(row.description ?? ""), collection: String(row.collection ?? "Signature"), image: row.image_url ? String(row.image_url) : undefined, media: sanitizeProductMedia(row.media), color: String(row.color ?? "#5B0D18"), size, featured: Boolean(row.featured) });
 }
 

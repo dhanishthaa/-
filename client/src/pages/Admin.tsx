@@ -138,7 +138,7 @@ export default function Admin() {
     media: { eyebrow: "Workspace / Brand & media", title: "Brand surfaces.", description: "Manage the logo, hero gallery, and motion media used by the storefront." },
   };
   const details = workspaceDetails[workspaceView];
-  const activateProductEditor = () => { setIsNew(true); setActive({ id: `new-${Date.now()}`, name: "", notes: "", description: "", collection: "Signature", color: "#5B0D18", size: "10ml tower" }); };
+  const activateProductEditor = () => { setIsNew(true); setActive({ id: `new-${Date.now()}`, name: "", notes: "", description: "", collection: "Signature", color: "#5B0D18", size: "30ml cosmos" }); };
 
   return <main className="admin-shell">
     <aside className="admin-sidebar">
@@ -362,7 +362,7 @@ function ProductEditor({ product, isNew, onSave, onClose }: { product: Product; 
       <div className="editor-form">
         <label>Name<input maxLength={80} value={draft.name} onChange={(event) => update("name", event.target.value)} /></label>
         <label>Notes<input maxLength={160} value={draft.notes} onChange={(event) => update("notes", event.target.value)} /></label>
-        <label>Format<select value={draft.size} onChange={(event) => update("size", event.target.value)}><option value="10ml tower">10ml tower</option><option value="30ml cosmos">30ml cosmos</option></select></label>
+        <label>Format<select value="30ml cosmos" onChange={() => update("size", "30ml cosmos")}><option value="30ml cosmos">30ml cosmos · 30ml only</option></select></label>
         <label>Color<input value={draft.color} onChange={(event) => update("color", event.target.value)} /></label>
         <label className="wide">Primary image URL<input value={draft.image || ""} onChange={(event) => update("image", event.target.value)} placeholder="https://… or /assets/…" /></label>
         <label className="wide">Description<textarea rows={4} maxLength={500} value={draft.description} onChange={(event) => update("description", event.target.value)} /></label>

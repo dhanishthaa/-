@@ -82,7 +82,7 @@ export default function About() {
               We believe a fragrance should not announce your arrival from across a room; it should reward the person sitting beside you. Every isth formulation begins with an atmosphere—rain on dry earth, linen left in morning sun, or the quiet stillness of dusk.
             </p>
             <p>
-              Our 10ml tower bottles in frosted glass and 30ml cosmos vessels are designed to feel substantial in the hand and invisible in the air until worn close to the skin.
+              Our 30ml cosmos vessels are designed to feel substantial in the hand and invisible in the air until worn close to the skin.
             </p>
           </article>
           <article className="about-column about-column-secondary">
